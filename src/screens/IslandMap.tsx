@@ -59,13 +59,14 @@ function IslandRoadMap({ island, stations, onStation }: { island: Island; statio
   const rows = Math.ceil(stations.length / COLS)
   const H = PAD_TOP + (rows - 1) * ROW_H + 170
   const d = roadPath(pts)
-  const current = stations.findIndex((s) => s.available && s.stars < 5)
+  const firstLevel = stations.findIndex((s) => s.id !== 'taller' && s.available && s.stars < 5)
+  const current = firstLevel >= 0 ? firstLevel : stations.findIndex((s) => s.available && s.stars < 5)
   const trees = [
     [60, 200], [940, 160], [70, 420], [930, 430], [500, 260], [300, 330], [700, 330], [60, 640], [940, 660],
   ].filter(([, y]) => y < H - 40)
 
   return (
-    <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+    <div className="relative w-full overflow-hidden rounded-[2.5rem] border-2 border-[#e9e4d4]" style={{ aspectRatio: `${W} / ${H}` }}>
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
         <rect width={W} height={H} fill={p.water} />
         {[...Array(6)].map((_, i) => (
@@ -151,11 +152,13 @@ export function IslandMap() {
       intro: l.spokenIntro,
       available: l.available,
       stars: progress?.completedStageIds.includes(l.id) ? 5 : (progress?.missions[l.id]?.independentCorrect ?? 0),
+      to: l.available ? `/materia/${subject.id}/nivel/${l.id}` : undefined,
     })),
   ]
 
   const onStation = (s: Station) => {
     if (s.to) {
+      void speak(s.title)
       navigate(s.to)
       return
     }

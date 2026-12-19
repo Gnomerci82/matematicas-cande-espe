@@ -1,5 +1,8 @@
 import { DEFAULT_MISSION, DEFAULT_SKIP_TEST, type Island, type StageDefinition } from '../../core/subjects/types'
 
+/** Niveles ya programados. */
+const AVAILABLE = new Set(['make-ten', 'add-vertical-no-carry', 'add-vertical-carry'])
+
 function level(
   islandId: string,
   order: number,
@@ -19,7 +22,7 @@ function level(
     requires,
     mission: DEFAULT_MISSION,
     skipTest: DEFAULT_SKIP_TEST,
-    available: false, // se habilitan en los Hitos 2 a 4
+    available: AVAILABLE.has(id),
   }
 }
 

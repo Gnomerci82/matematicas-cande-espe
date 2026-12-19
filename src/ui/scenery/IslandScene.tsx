@@ -55,7 +55,7 @@ export function IslandScene({
   return (
     <svg viewBox="0 0 400 220" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden>
       <rect width="400" height="220" fill={p.sky} />
-      <motion.circle cx="330" cy="46" r="24" fill="#f6d58e" animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 4, repeat: Infinity }} />
+      <motion.circle cx="335" cy="52" r="22" fill="#f6d58e" animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 4, repeat: Infinity }} />
       <Cloud x={120} y={30} s={1.2} />
       <Cloud x={265} y={22} s={0.8} />
       <Bird x={210} y={44} />

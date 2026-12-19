@@ -1,4 +1,5 @@
 import { createHashRouter, Navigate } from 'react-router-dom'
+import { ActivityHost } from '../screens/ActivityHost'
 import { IslandMap } from '../screens/IslandMap'
 import { Practice } from '../screens/Practice'
 import { ProfileEdit } from '../screens/ProfileEdit'
@@ -16,6 +17,7 @@ export const router = createHashRouter([
     children: [
       { path: '/materias', element: <SubjectSelect /> },
       { path: '/materia/:subjectId', element: <IslandMap /> },
+      { path: '/materia/:subjectId/nivel/:stageId', element: <ActivityHost /> },
       { path: '/practica', element: <Practice /> },
     ],
   },
