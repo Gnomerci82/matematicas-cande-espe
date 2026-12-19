@@ -12,8 +12,14 @@
   --color-sage: #e3ecd9;
 }
 
-html, body, #root {
+html, body {
   height: 100%;
+  overflow: hidden;
+}
+
+#root {
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
