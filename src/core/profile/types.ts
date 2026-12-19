@@ -47,6 +47,8 @@ export interface SubjectProgress {
   skippedStageIds: string[]
   missions: Record<string, MissionState>
   history: AttemptRecord[]
+  /** Niveles cuya explicación ya se vio (se muestra sola la primera vez). */
+  lessonsSeen?: string[]
 }
 
 export interface ChildProfile {

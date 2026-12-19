@@ -33,37 +33,46 @@ export function hasCarry(a: number, b: number, digits: number) {
   return planColumns(a, b, digits).some((c) => c.regroup === 'carry')
 }
 
-function pickDigits(seed: number, d: Difficulty, mode: CarryMode): 2 | 3 {
-  if (d.age <= 6) return 2
-  // Las más grandes alternan 2 y 3 cifras; con canje, más 3 cifras.
-  const rng = createRng(seed ^ 0x9e3779b9)
-  return rng.next() < (mode === 'carry' ? 0.6 : 0.5) ? 3 : 2
+export interface AdditionShape {
+  /** Cifras del primer número (y columnas de la cuenta). */
+  digits: 2 | 3
+  /** Cifras del segundo número. */
+  digitsB: 1 | 2 | 3
+}
+
+/**
+ * Dificultad gradual dentro del nivel:
+ * - tier 0: dos cifras + una cifra (23 + 4, 27 + 5)
+ * - tier 1: dos cifras + dos cifras
+ * - tier 2: tres cifras (solo desde los 7 años)
+ */
+export function shapeFor(tier: number, d: Difficulty): AdditionShape {
+  if (tier <= 0) return { digits: 2, digitsB: 1 }
+  if (tier === 1 || d.age <= 6) return { digits: 2, digitsB: 2 }
+  return { digits: 3, digitsB: 3 }
 }
 
 /**
  * Genera una suma vertical.
  * - mode 'none': ninguna columna llega a 10.
- * - mode 'carry': al menos las unidades llegan a 10, y el resultado no pasa
- *   de la cantidad de cifras (sin columna nueva).
+ * - mode 'carry': las unidades llegan a 10 o más, sin columna nueva.
  */
-export function generateAddition(seed: number, d: Difficulty, mode: CarryMode, forceDigits?: 2 | 3): VerticalAdditionExercise {
-  const digits = forceDigits ?? pickDigits(seed, d, mode)
+export function generateAddition(seed: number, d: Difficulty, mode: CarryMode, tier = 1, shapeOverride?: AdditionShape): VerticalAdditionExercise {
+  const shape = shapeOverride ?? shapeFor(tier, d)
+  const { digits, digitsB } = shape
   const rng = createRng(seed)
   const max = 10 ** digits
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const lo = 10 ** (digits - 1)
-    const a = rng.int(lo + 1, max - 1)
-    const b = rng.int(lo, max - 1)
+  for (let attempt = 0; attempt < 2000; attempt++) {
+    const a = rng.int(10 ** (digits - 1) + 1, max - 1)
+    const b = rng.int(digitsB === 1 ? 1 : 10 ** (digitsB - 1), 10 ** digitsB - 1)
     if (a + b >= max) continue
     const cols = planColumns(a, b, digits)
     const carries = cols.filter((c) => c.regroup === 'carry')
     if (mode === 'none' && carries.length > 0) continue
     if (mode === 'carry') {
       if (cols[0].regroup !== 'carry') continue
-      // Con chicos de 6, un solo canje por cuenta.
-      if (d.age <= 6 && carries.length > 1) continue
+      if ((d.age <= 6 || digits === 2) && carries.length > 1) continue
     }
-    // Evitar ceros en unidades del segundo número (poco interesante).
     if (b % 10 === 0) continue
     return {
       id: `add-${seed}`,
@@ -74,6 +83,7 @@ export function generateAddition(seed: number, d: Difficulty, mode: CarryMode, f
       operands: [a, b],
       answer: a + b,
       digits,
+      digitsB,
       columns: cols,
       prompt: {
         text: `${a} + ${b}`,
@@ -84,13 +94,14 @@ export function generateAddition(seed: number, d: Difficulty, mode: CarryMode, f
   throw new Error('No se pudo generar la suma')
 }
 
-/** Ejercicio parecido: misma habilidad, misma cantidad de cifras, mismos canjes, otros números. */
+/** Ejercicio parecido: misma forma, mismos canjes, otros números. */
 export function generateAdditionIsomorph(source: VerticalAdditionExercise, seed: number, d: Difficulty): VerticalAdditionExercise {
   const mode: CarryMode = source.columns.some((c) => c.regroup === 'carry') ? 'carry' : 'none'
+  const shape = { digits: source.digits, digitsB: source.digitsB }
   const pattern = source.columns.map((c) => c.regroup).join()
   let fallback: VerticalAdditionExercise | undefined
   for (let i = 0; i < 200; i++) {
-    const ex = generateAddition(seed + i * 7919, d, mode, source.digits)
+    const ex = generateAddition(seed + i * 7919, d, mode, 0, shape)
     if (ex.answer === source.answer || ex.operands[0] === source.operands[0]) continue
     fallback ??= ex
     if (ex.columns.map((c) => c.regroup).join() === pattern) return { ...ex, isomorphOf: source.id }

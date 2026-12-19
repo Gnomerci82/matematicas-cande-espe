@@ -50,10 +50,10 @@ export function Flat({ owner, size = 62 }: { owner: Owner; size?: number }) {
   )
 }
 
-export function Block({ place, owner }: { place: Place; owner: Owner }) {
-  if (place === 'units') return <Cube owner={owner} />
-  if (place === 'tens') return <Rod owner={owner} />
-  return <Flat owner={owner} />
+export function Block({ place, owner, big }: { place: Place; owner: Owner; big?: boolean }) {
+  if (place === 'units') return <Cube owner={owner} size={big ? 36 : 26} />
+  if (place === 'tens') return <Rod owner={owner} height={big ? 136 : 96} />
+  return <Flat owner={owner} size={big ? 80 : 62} />
 }
 
 /** Un bloque con identidad estable para que Framer Motion anime sus cambios de lugar. */
@@ -64,7 +64,9 @@ export function AnimatedBlock({
   leaving,
   highlight,
   label,
+  big,
 }: {
+  big?: boolean
   id: string
   place: Place
   owner: Owner
@@ -81,7 +83,7 @@ export function AnimatedBlock({
       transition={{ type: 'spring', stiffness: 260, damping: 22 }}
       className="relative"
     >
-      <Block place={place} owner={owner} />
+      <Block place={place} owner={owner} big={big} />
       {label !== undefined && (
         <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-forest px-1 text-sm font-black text-white">
           {label}

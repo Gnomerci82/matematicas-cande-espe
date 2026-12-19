@@ -26,6 +26,7 @@ export interface VerticalAdditionExercise extends ExerciseBase {
   operands: [number, number]
   answer: number
   digits: 2 | 3
+  digitsB: 1 | 2 | 3
   columns: ColumnPlan[]
 }
 
@@ -36,7 +37,21 @@ export interface MakeTenExercise extends ExerciseBase {
   answer: number
 }
 
-export type MathExercise = VerticalAdditionExercise | MakeTenExercise
+export interface AddSmallExercise extends ExerciseBase {
+  kind: 'add-small'
+  a: number
+  b: number
+  answer: number
+}
+
+export interface PlaceValueExercise extends ExerciseBase {
+  kind: 'place-value'
+  tens: number
+  units: number
+  answer: number
+}
+
+export type MathExercise = VerticalAdditionExercise | MakeTenExercise | AddSmallExercise | PlaceValueExercise
 
 export interface Difficulty {
   /** Edad de la niña, para ajustar tamaños de números. */

@@ -65,6 +65,33 @@ export function StageIcon({ id, size = 84 }: { id: string; size?: number }) {
         </g>
       )
       break
+    case 'add-small':
+      body = (
+        <g>
+          <circle cx="18" cy="40" r="8" fill={C.peach} />
+          <circle cx="28" cy="52" r="8" fill={C.peach} />
+          <circle cx="14" cy="58" r="8" fill={C.peach} />
+          <text x="40" y="54" fontSize="20" fontWeight="900" fill={C.ink} textAnchor="middle">+</text>
+          <circle cx="58" cy="44" r="8" fill={C.blue} />
+          <circle cx="64" cy="58" r="8" fill={C.blue} />
+          <text x="40" y="22" fontSize="14" fontWeight="900" fill={C.ink} textAnchor="middle">3 + 2</text>
+        </g>
+      )
+      break
+    case 'place-value':
+      body = (
+        <g>
+          <Rod x={10} y={16} c={C.peach} />
+          <Rod x={22} y={16} c={C.peach} />
+          <Rod x={34} y={16} c={C.peach} />
+          <Cube x={50} y={40} />
+          <Cube x={62} y={44} />
+          <Cube x={52} y={54} />
+          <Cube x={64} y={58} />
+          <text x="62" y="28" fontSize="15" fontWeight="900" fill={C.ink} textAnchor="middle">34</text>
+        </g>
+      )
+      break
     case 'make-ten':
       body = (
         <g>

@@ -44,6 +44,13 @@ export interface ActivityProps {
   onExit: () => void
 }
 
+/** Explicación paso a paso que se muestra antes de practicar un nivel. */
+export interface LessonDefinition {
+  title: string
+  steps: string[]
+  Scene: ComponentType<{ step: number }>
+}
+
 export interface SubjectModule {
   id: SubjectId
   title: string
@@ -52,6 +59,7 @@ export interface SubjectModule {
   status: 'active' | 'coming-soon'
   islands: Island[]
   activities?: Record<string, ComponentType<ActivityProps>>
+  lessons?: Record<string, LessonDefinition>
 }
 
 export const DEFAULT_MISSION: MissionRules = { requiredIndependent: 5, requiredConceptual: 1 }

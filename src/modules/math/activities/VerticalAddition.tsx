@@ -13,6 +13,7 @@ import {
   PLACE_NAME,
   PLACES,
   type Place,
+  tierFromIndependent,
   type VerticalAdditionExercise,
 } from '../engine'
 import { AnimatedBlock, type Owner } from '../manipulatives/Blocks'
@@ -46,7 +47,8 @@ function initialBlocks(ex: VerticalAdditionExercise): BlockState[] {
 export function VerticalAddition({ stage }: ActivityProps) {
   const mode = stage.id === 'add-vertical-carry' ? 'carry' : 'none'
   const kit = useActivityKit()
-  const [exercise, setExercise] = useState<VerticalAdditionExercise>(() => generateAddition(newSeed(), { age: kit.age }, mode))
+  const tier = () => tierFromIndependent(kit.independentCount(stage.id))
+  const [exercise, setExercise] = useState<VerticalAdditionExercise>(() => generateAddition(newSeed(), { age: kit.age }, mode, tier()))
   const [intro, setIntro] = useState<string | null>(null)
 
   const next = (assisted: boolean) => {
@@ -54,7 +56,8 @@ export function VerticalAddition({ stage }: ActivityProps) {
       setExercise(generateAdditionIsomorph(exercise, newSeed(), { age: kit.age }))
       setIntro('¡Lo resolvimos juntas! Ahora probá una parecida vos sola.')
     } else {
-      setExercise(generateAddition(newSeed(), { age: kit.age }, mode))
+      // +1 porque el acierto recién guardado todavía no se ve en el perfil de este render.
+      setExercise(generateAddition(newSeed(), { age: kit.age }, mode, tierFromIndependent(kit.independentCount(stage.id) + 1)))
       setIntro(null)
     }
   }
@@ -242,12 +245,12 @@ function AdditionBoard({
                     <span className="text-xl font-black text-ink">{PLACE_TITLE[p]}</span>
                     <span className="rounded-full bg-paper px-3 text-lg font-black text-ink">{PLACE_LABEL[p]}</span>
                   </div>
-                  <div className={`flex flex-1 flex-wrap content-start ${p === 'units' ? 'gap-1.5' : 'gap-2'}`}>
+                  <div className={`mt-1 flex flex-1 flex-wrap content-start ${p === 'units' ? 'gap-1.5' : 'gap-2'}`}>
                     <AnimatePresence>
                       {list.map((b) => {
                         const ci = counting?.ids.indexOf(b.id) ?? -1
                         const shown = ci >= 0 && ci < (counting?.upTo ?? 0)
-                        return <AnimatedBlock key={b.id} id={b.id} place={b.shape} owner={b.owner} leaving={b.leaving} highlight={shown} label={shown ? ci + 1 : undefined} />
+                        return <AnimatedBlock key={b.id} id={b.id} place={b.shape} owner={b.owner} leaving={b.leaving} highlight={shown} label={shown ? ci + 1 : undefined} big={ex.digits === 2} />
                       })}
                     </AnimatePresence>
                   </div>
@@ -316,8 +319,8 @@ function AdditionBoard({
                     </div>
                   )}
                 </div>
-                <Cell big color="#d08a64">{c.digits[0] || (i === ex.digits - 1 ? '' : '0')}</Cell>
-                <Cell big color="#5f9ba8">{c.digits[1] || (i === ex.digits - 1 ? '' : '0')}</Cell>
+                <Cell big color="#d08a64">{i < String(ex.operands[0]).length ? c.digits[0] : ''}</Cell>
+                <Cell big color="#5f9ba8">{i < String(ex.operands[1]).length ? c.digits[1] : ''}</Cell>
                 <div className="my-1 h-1 w-14 rounded bg-ink" />
                 <div
                   className={`flex h-20 w-16 items-center justify-center rounded-2xl text-5xl font-black ${

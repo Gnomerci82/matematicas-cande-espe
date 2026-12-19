@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkColumn, generateAddition, generateAdditionIsomorph, generateMakeTen, generateMakeTenIsomorph, planColumns } from '../src/modules/math/engine'
+import { checkColumn, generateAddSmall, generatePlaceValue, tierFromIndependent, generateAddition, generateAdditionIsomorph, generateMakeTen, generateMakeTenIsomorph, planColumns } from '../src/modules/math/engine'
 
 describe('planColumns', () => {
   it('detecta el canje y el +1 en la columna siguiente', () => {
@@ -19,7 +19,7 @@ describe('generateAddition', () => {
   it('sin canje: ninguna columna llega a 10', () => {
     for (const s of seeds) {
       for (const age of [6, 8]) {
-        const ex = generateAddition(s, { age }, 'none')
+        const ex = generateAddition(s, { age }, 'none', s % 3)
         expect(ex.answer).toBe(ex.operands[0] + ex.operands[1])
         expect(ex.columns.every((c) => c.total < 10)).toBe(true)
         expect(ex.answer).toBeLessThan(10 ** ex.digits)
@@ -28,16 +28,25 @@ describe('generateAddition', () => {
   })
   it('con canje: las unidades siempre llevan y no aparece una columna nueva', () => {
     for (const s of seeds) {
-      const ex = generateAddition(s, { age: 8 }, 'carry')
+      const ex = generateAddition(s, { age: 8 }, 'carry', s % 3)
       expect(ex.columns[0].regroup).toBe('carry')
       expect(ex.answer).toBeLessThan(10 ** ex.digits)
     }
   })
   it('a los 6 años: 2 cifras y un solo canje', () => {
     for (const s of seeds) {
-      const ex = generateAddition(s, { age: 6 }, 'carry')
+      const ex = generateAddition(s, { age: 6 }, 'carry', s % 3)
       expect(ex.digits).toBe(2)
       expect(ex.columns.filter((c) => c.regroup === 'carry')).toHaveLength(1)
+    }
+  })
+  it('tier 0: dos cifras más una cifra; tier 2 a los 8: tres cifras', () => {
+    for (const s of seeds) {
+      const t0 = generateAddition(s, { age: 8 }, 'carry', 0)
+      expect(t0.operands[1]).toBeLessThan(10)
+      expect(t0.answer).toBeLessThan(100)
+      expect(generateAddition(s, { age: 8 }, 'none', 2).digits).toBe(3)
+      expect(generateAddition(s, { age: 6 }, 'none', 2).digits).toBe(2)
     }
   })
   it('es reproducible con la misma semilla', () => {
@@ -48,7 +57,7 @@ describe('generateAddition', () => {
 describe('isomorfos', () => {
   it('mismo patrón de canje y cifras, otros números', () => {
     for (let s = 1; s < 100; s++) {
-      const src = generateAddition(s, { age: 8 }, 'carry')
+      const src = generateAddition(s, { age: 8 }, 'carry', s % 3)
       const iso = generateAdditionIsomorph(src, s + 1000, { age: 8 })
       expect(iso.digits).toBe(src.digits)
       expect(iso.isomorphOf).toBe(src.id)
@@ -63,6 +72,25 @@ describe('isomorfos', () => {
       expect(iso.given).not.toBe(src.given)
       expect(iso.given + iso.answer).toBe(10)
     }
+  })
+})
+
+describe('niveles simples', () => {
+  it('sumas con dibujos: tier 0 hasta 5, tier 1 hasta 10', () => {
+    for (let s = 1; s < 200; s++) {
+      expect(generateAddSmall(s, { age: 6 }, 0).answer).toBeLessThanOrEqual(5)
+      expect(generateAddSmall(s, { age: 6 }, 1).answer).toBeLessThanOrEqual(10)
+    }
+  })
+  it('decenas y unidades: el número coincide con barras y cubitos', () => {
+    for (let s = 1; s < 200; s++) {
+      const ex = generatePlaceValue(s, { age: 6 }, 0)
+      expect(ex.answer).toBe(ex.tens * 10 + ex.units)
+      expect(ex.answer).toBeLessThan(60)
+    }
+  })
+  it('la dificultad sube con los aciertos', () => {
+    expect([0, 2, 3, 5, 6, 20].map(tierFromIndependent)).toEqual([0, 0, 1, 1, 2, 2])
   })
 })
 

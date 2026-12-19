@@ -35,7 +35,12 @@ export function useActivityKit() {
     [current, save],
   )
 
-  return { say, record, alive, age: current?.age ?? 7, name: current?.displayName ?? '', autoAdvanceMs: current?.preferences.autoAdvanceMs ?? 3500 }
+  const independentCount = useCallback(
+    (stageId: string) => current?.progress.math?.history.filter((h) => h.stageId === stageId && h.outcome === 'independent-correct').length ?? 0,
+    [current],
+  )
+
+  return { say, record, alive, independentCount, age: current?.age ?? 7, name: current?.displayName ?? '', autoAdvanceMs: current?.preferences.autoAdvanceMs ?? 3500 }
 }
 
 export const newSeed = () => Math.floor(Math.random() * 1e9)
