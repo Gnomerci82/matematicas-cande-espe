@@ -1,0 +1,23 @@
+import { createHashRouter, Navigate } from 'react-router-dom'
+import { IslandMap } from '../screens/IslandMap'
+import { Practice } from '../screens/Practice'
+import { ProfileEdit } from '../screens/ProfileEdit'
+import { ProfileSelect } from '../screens/ProfileSelect'
+import { SubjectSelect } from '../screens/SubjectSelect'
+import { RequireProfile } from './RequireProfile'
+
+// Hash router: funciona en GitHub Pages y sin conexión sin configurar el servidor.
+export const router = createHashRouter([
+  { path: '/', element: <ProfileSelect /> },
+  { path: '/perfil/nuevo', element: <ProfileEdit /> },
+  { path: '/perfil/:id/editar', element: <ProfileEdit /> },
+  {
+    element: <RequireProfile />,
+    children: [
+      { path: '/materias', element: <SubjectSelect /> },
+      { path: '/materia/:subjectId', element: <IslandMap /> },
+      { path: '/practica', element: <Practice /> },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+])

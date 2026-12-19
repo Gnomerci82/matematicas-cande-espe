@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", "Baloo 2", ui-rounded, "Segoe UI Rounded", system-ui, sans-serif;
+  --color-cream: #fff8ec;
+  --color-ink: #2d3142;
+  --color-sea: #2bb5a5;
+  --color-sun: #ffcc4d;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+input, select {
+  user-select: text;
+}
+
+button {
+  cursor: pointer;
+}
