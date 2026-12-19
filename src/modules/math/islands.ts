@@ -1,7 +1,7 @@
 import { DEFAULT_MISSION, DEFAULT_SKIP_TEST, type Island, type StageDefinition } from '../../core/subjects/types'
 
 /** Niveles ya programados. */
-const AVAILABLE = new Set(['add-small', 'make-ten', 'place-value', 'add-vertical-no-carry', 'add-vertical-carry'])
+const AVAILABLE = new Set(['add-small', 'make-ten', 'place-value', 'add-vertical-no-carry', 'add-vertical-carry', 'sub-borrow'])
 
 function level(
   islandId: string,
@@ -39,7 +39,7 @@ export const mathIslands: Island[] = [
       level('add-sub', 3, 'place-value', 'Decenas y unidades', 'Diez cubitos forman una barra: una decena.', ['place-value'], ['make-ten']),
       level('add-sub', 4, 'add-vertical-no-carry', 'Sumas en columnas', 'Sumamos unidades con unidades y decenas con decenas.', ['add-no-carry'], ['place-value']),
       level('add-sub', 5, 'add-vertical-carry', 'Me llevo una decena', 'Cuando juntamos diez cubitos, armamos una barra.', ['add-carry-units', 'add-carry-tens'], ['add-vertical-no-carry']),
-      level('add-sub', 6, 'sub-borrow', 'Pido prestado', 'Abrimos una barra para tener más cubitos.', ['sub-borrow-tens', 'sub-borrow-hundreds'], ['add-vertical-carry']),
+      level('add-sub', 6, 'sub-borrow', 'Pido prestado', 'Abrimos una barra para tener más cubitos.', ['sub-borrow-tens', 'sub-borrow-hundreds'], ['add-vertical-carry', 'sub-borrow']),
     ],
   },
   {

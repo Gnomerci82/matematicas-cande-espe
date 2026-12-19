@@ -1,5 +1,5 @@
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ActivityProps } from '../../../core/subjects/types'
 import { AutoAdvanceBar } from '../../../ui/AutoAdvanceBar'
 import { Celebration } from '../../../ui/Celebration'
@@ -17,6 +17,7 @@ import {
   type VerticalAdditionExercise,
 } from '../engine'
 import { AnimatedBlock, type Owner } from '../manipulatives/Blocks'
+import { COLORS, MiniEquation, StepTracker } from './columnsUi'
 import { NUMBER_WORDS, newSeed, useActivityKit, wait } from './useActivityKit'
 
 interface BlockState {
@@ -49,9 +50,11 @@ export function VerticalAddition({ stage }: ActivityProps) {
   const kit = useActivityKit()
   const tier = () => tierFromIndependent(kit.independentCount(stage.id))
   const [exercise, setExercise] = useState<VerticalAdditionExercise>(() => generateAddition(newSeed(), { age: kit.age }, mode, tier()))
-  const [intro, setIntro] = useState<string | null>(null)
+  const [intro, setIntro] = useState<string | null>('¡Hagamos la primera juntas! Te voy diciendo cada paso.')
+  const [guided, setGuided] = useState(true)
 
   const next = (assisted: boolean) => {
+    setGuided(false)
     if (assisted) {
       setExercise(generateAdditionIsomorph(exercise, newSeed(), { age: kit.age }))
       setIntro('¡Lo resolvimos juntas! Ahora probá una parecida vos sola.')
@@ -62,17 +65,19 @@ export function VerticalAddition({ stage }: ActivityProps) {
     }
   }
 
-  return <AdditionBoard key={exercise.id} exercise={exercise} intro={intro} onNext={next} kit={kit} />
+  return <AdditionBoard key={exercise.id} exercise={exercise} intro={intro} guided={guided} onNext={next} kit={kit} />
 }
 
 function AdditionBoard({
   exercise: ex,
   intro,
+  guided,
   onNext,
   kit,
 }: {
   exercise: VerticalAdditionExercise
   intro: string | null
+  guided: boolean
   onNext(assisted: boolean): void
   kit: ReturnType<typeof useActivityKit>
 }) {
@@ -83,10 +88,11 @@ function AdditionBoard({
   const [answers, setAnswers] = useState<(number | undefined)[]>(() => ex.columns.map(() => undefined))
   const [typed, setTyped] = useState('')
   const [mistakes, setMistakes] = useState(0)
-  const [assisted, setAssisted] = useState(false)
+  const [assisted, setAssisted] = useState(guided)
   const [message, setMessage] = useState<string>('')
   const [counting, setCounting] = useState<{ ids: string[]; upTo: number } | null>(null)
   const [busy, setBusy] = useState(false)
+  const introDone = useRef(false)
 
   const col = ex.columns[colIdx]
   const needsGroup = col && col.regroup === 'carry' && !grouped[colIdx]
@@ -97,6 +103,15 @@ function AdditionBoard({
   const columnPrompt = useMemo(() => {
     if (!col) return ''
     const count = inTray(col.place).filter((b) => !b.leaving).length
+    const [d0, d1] = col.digits
+    const sum = col.carryIn ? `${d0} + ${d1} + 1` : `${d0} + ${d1}`
+    if (guided) {
+      if (col.regroup === 'carry' && !grouped[colIdx])
+        return `En las ${names.many} hay ${sum} = ${col.total} ${names.blocks}. ¡Son más de 9! Con 10 armamos ${NEXT_ONE[col.place]}. Tocá “Juntar 10”.`
+      if (col.regroup === 'carry') return `Juntamos 10 y quedaron ${col.result} ${col.result === 1 ? names.block : names.blocks}. Escribí ${col.result} en las ${names.many}.`
+      const extra = col.carryIn ? `, más 1 que nos llevamos,` : ''
+      return `En las ${names.many}: ${d0} + ${d1}${extra} son ${col.total}. Escribí ${col.total}.`
+    }
     if (col.regroup === 'carry' && !grouped[colIdx])
       return `¡Hay ${count} ${names.blocks}! Con 10 ${names.blocks} armamos ${NEXT_ONE[col.place]}. Tocá “Juntar 10”.`
     const extra = col.carryIn ? ' ¡Contá también la que llevamos!' : ''
@@ -104,13 +119,46 @@ function AdditionBoard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [colIdx, grouped, blocks.length])
 
+  const trackerSteps = ex.columns.flatMap((c) => [
+    ...(c.regroup === 'carry' ? [{ label: `Juntar 10 ${PLACE_NAME[c.place].blocks}` }] : []),
+    { label: PLACE_TITLE[c.place] },
+  ])
+  const trackerCurrent =
+    phase === 'done'
+      ? trackerSteps.length
+      : ex.columns.slice(0, colIdx).reduce((n, c) => n + (c.regroup === 'carry' ? 2 : 1), 0) + (col && col.regroup === 'carry' && grouped[colIdx] ? 1 : 0)
+
+  const equation = col && phase !== 'done' && (
+    <MiniEquation
+      title={PLACE_TITLE[col.place]}
+      parts={[
+        { text: col.digits[0], color: COLORS.a },
+        { text: '+' },
+        { text: col.digits[1], color: COLORS.b },
+        ...(col.carryIn ? [{ text: '+' }, { text: 1, color: COLORS.carry }] : []),
+        { text: '=' },
+        { text: guided || grouped[colIdx] ? col.total : '?' },
+      ]}
+      note={
+        col.regroup === 'carry' && (guided || grouped[colIdx]) ? (
+          <>
+            → 1 {PLACE_NAME[PLACES[colIdx + 1]].one} y {guided || answers[colIdx] !== undefined ? col.result : '?'} {names.many}
+          </>
+        ) : undefined
+      }
+    />
+  )
+
   // Lee la consigna de cada paso.
   useEffect(() => {
     if (phase === 'done' || busy) return
     setMessage(columnPrompt)
     void (async () => {
-      if (colIdx === 0 && intro) await kit.say(intro)
-      if (colIdx === 0 && !grouped[0]) await kit.say(ex.prompt.speech ?? ex.prompt.text)
+      if (!introDone.current) {
+        introDone.current = true
+        if (intro) await kit.say(intro)
+        await kit.say(ex.prompt.speech ?? ex.prompt.text)
+      }
       await kit.say(columnPrompt)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,6 +278,7 @@ function AdditionBoard({
           <SpeakButton text={message || ex.prompt.text} />
           <p className="flex-1 text-2xl font-black leading-tight text-ink">{phase === 'done' ? '¡Terminamos la suma!' : message}</p>
         </div>
+        <StepTracker steps={trackerSteps} current={trackerCurrent} />
         <LayoutGroup id={ex.id}>
           <div className="grid flex-1 gap-3" style={{ gridTemplateColumns: `repeat(${visiblePlaces.length}, minmax(0, 1fr))` }}>
             {visiblePlaces.map((p) => {
@@ -272,10 +321,11 @@ function AdditionBoard({
             })}
           </div>
         </LayoutGroup>
+        {equation}
         <div className="flex min-h-20 items-center justify-center gap-4">
           {phase === 'done' ? (
             <div className="flex w-full flex-col items-center gap-3">
-              <Celebration message={assisted ? '¡Lo resolvimos juntas!' : `¡Muy bien, ${kit.name}!`} />
+              <Celebration message={guided ? '¡Primera hecha juntas!' : assisted ? '¡Lo resolvimos juntas!' : `¡Muy bien, ${kit.name}!`} />
               <div className="w-full max-w-2xl">
                 <AutoAdvanceBar durationMs={kit.autoAdvanceMs} onAdvance={() => onNext(assisted)} />
               </div>

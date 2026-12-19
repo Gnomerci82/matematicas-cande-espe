@@ -51,7 +51,29 @@ export interface PlaceValueExercise extends ExerciseBase {
   answer: number
 }
 
-export type MathExercise = VerticalAdditionExercise | MakeTenExercise | AddSmallExercise | PlaceValueExercise
+export interface SubColumnPlan {
+  place: Place
+  /** [arriba, abajo] tal como se escriben. */
+  digits: [number, number]
+  /** 1 si esta columna le prestó una decena (o centena) a la anterior. */
+  lent: 0 | 1
+  /** Si esta columna tuvo que pedir prestado. */
+  borrow: boolean
+  /** Lo que hay arriba después de prestar y pedir prestado. */
+  top: number
+  result: number
+}
+
+export interface VerticalSubtractionExercise extends ExerciseBase {
+  kind: 'vertical-subtraction'
+  operands: [number, number]
+  answer: number
+  digits: 2 | 3
+  digitsB: 1 | 2 | 3
+  columns: SubColumnPlan[]
+}
+
+export type MathExercise = VerticalSubtractionExercise | VerticalAdditionExercise | MakeTenExercise | AddSmallExercise | PlaceValueExercise
 
 export interface Difficulty {
   /** Edad de la niña, para ajustar tamaños de números. */

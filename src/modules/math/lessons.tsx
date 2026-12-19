@@ -282,6 +282,81 @@ function CarryScene({ step }: { step: number }) {
   )
 }
 
+
+/* ---------- 6. Pido prestado ---------- */
+
+function BorrowScene({ step }: { step: number }) {
+  // 32 − 5
+  const tens = Array.from({ length: step >= 3 ? 2 : 3 }, (_, i) => ({ id: `t${i}`, shape: 'tens' as const, owner: 0 as Owner }))
+  const unitsOwn = Array.from({ length: 2 }, (_, i) => ({ id: `u${i}`, shape: 'units' as const, owner: 0 as Owner }))
+  const opened = Array.from({ length: 10 }, (_, i) => ({ id: `o${i}`, shape: 'units' as const, owner: 'carry' as Owner }))
+  const units = step >= 3 ? [...unitsOwn, ...opened] : unitsOwn
+  const removed = new Set(step >= 4 ? units.slice(0, 5).map((u) => u.id) : [])
+  const counted = step === 5 ? units.slice(5).map((u) => u.id) : step === 6 ? tens.map((t) => t.id) : []
+  const hl = step === 2 ? 'tens' : step >= 1 && step <= 5 ? 'units' : step === 6 ? 'tens' : undefined
+  const tray = (p: 'tens' | 'units', list: { id: string; shape: 'tens' | 'units'; owner: Owner }[]) => (
+    <div className={`flex h-[400px] w-[300px] flex-col rounded-3xl border-4 p-3 ${hl === p ? 'border-peach bg-[#fff3e6]' : 'border-transparent bg-sage/70'}`}>
+      <div className="mb-2 flex justify-between">
+        <span className="text-xl font-black text-ink">{p === 'tens' ? 'Decenas' : 'Unidades'}</span>
+        <span className="rounded-full bg-paper px-3 text-lg font-black text-ink">{p === 'tens' ? 'D' : 'U'}</span>
+      </div>
+      <div className="mt-2 flex flex-wrap content-start gap-2">
+        <AnimatePresence>
+          {list.map((b) => {
+            const ci = counted.indexOf(b.id)
+            return (
+              <motion.div key={b.id} layoutId={`borrow-${b.id}`} initial={{ scale: 0 }} animate={{ scale: ci >= 0 ? 1.15 : 1, opacity: removed.has(b.id) ? 0.35 : 1 }} className="relative">
+                <AnimatedBlockShape shape={b.shape} owner={b.owner} />
+                {removed.has(b.id) && <span className="absolute inset-0 flex items-center justify-center text-3xl font-black text-[#c0504d]">✕</span>}
+                {ci >= 0 && <Badge n={ci + 1} />}
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+  return (
+    <LayoutGroup id="lesson-borrow">
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex items-center gap-10">
+          <div className="grid grid-cols-2 gap-4">
+            {tray('tens', tens)}
+            {tray('units', units)}
+          </div>
+          <div className="card-paper flex gap-2 px-6 py-4">
+            <div className="flex flex-col items-center">
+              <div className="h-10" />
+              <div className="h-16" />
+              <div className="flex h-16 items-center text-5xl font-black text-ink">−</div>
+            </div>
+            {[0, 1].map((place) => (
+              <div key={place} className={`flex flex-col items-center rounded-2xl px-1 ${hl === (place === 0 ? 'tens' : 'units') ? 'bg-[#fff3e6]' : ''}`}>
+                <div className="flex h-10 items-end text-3xl font-black text-[#6ea458]">{place === 0 && step >= 3 ? 2 : ''}</div>
+                <div className="relative flex h-16 w-16 items-center justify-center text-5xl font-black text-[#d08a64]">
+                  {place === 1 && step >= 3 && <span className="self-start text-2xl text-[#6ea458]">1</span>}
+                  <span className={place === 0 && step >= 3 ? 'opacity-40' : ''}>{place === 0 ? 3 : 2}</span>
+                  {place === 0 && step >= 3 && <span className="absolute h-1 w-10 -rotate-[25deg] rounded bg-[#c0504d]" />}
+                </div>
+                <div className="flex h-16 w-16 items-center justify-center text-5xl font-black text-[#5f9ba8]">{place === 1 ? 5 : ''}</div>
+                <div className="my-1 h-1 w-14 rounded bg-ink" />
+                <div className={`flex h-20 w-16 items-center justify-center rounded-2xl text-5xl font-black ${(place === 1 && step >= 5) || (place === 0 && step >= 6) ? 'bg-[#e3f0d8] text-forest' : 'border-2 border-dashed border-[#d9cfb6]'}`}>
+                  {place === 1 && step >= 5 ? 7 : place === 0 && step >= 6 ? 2 : ''}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {step >= 6 && <Equation parts={[32, '−', 5, '=', 27]} />}
+      </div>
+    </LayoutGroup>
+  )
+}
+
+function AnimatedBlockShape({ shape, owner }: { shape: 'tens' | 'units'; owner: Owner }) {
+  return shape === 'tens' ? <Rod owner={owner} height={136} /> : <Cube owner={owner} size={36} />
+}
+
 /* ---------- registro ---------- */
 
 export const mathLessons: Record<string, Lesson> = {
@@ -341,5 +416,18 @@ export const mathLessons: Record<string, Lesson> = {
       'En las decenas: 2 barras más la que nos llevamos son 3. ¡27 más 5 es 32!',
     ],
     Scene: CarryScene,
+  },
+  'sub-borrow': {
+    title: 'Pido prestado',
+    steps: [
+      'Vamos a restar 32 menos 5. Restar es quitar. El 32 son 3 barras y 2 cubitos.',
+      'Empezamos por las unidades: hay 2 cubitos y tenemos que quitar 5. ¡No alcanzan!',
+      'Entonces le pedimos prestada una decena a las decenas.',
+      'La barra viaja a las unidades y se abre en 10 cubitos. Ahora hay 12. En las decenas quedan 2: tachamos el 3 y anotamos 2.',
+      'Ahora sí podemos quitar 5 cubitos: uno, dos, tres, cuatro, cinco.',
+      'Quedaron 7 cubitos. Escribimos 7 en las unidades.',
+      'En las decenas quedaron 2 barras. Escribimos 2. ¡32 menos 5 es 27!',
+    ],
+    Scene: BorrowScene,
   },
 }
