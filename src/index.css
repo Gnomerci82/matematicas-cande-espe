@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Nunito", "Baloo 2", ui-rounded, "Segoe UI Rounded", system-ui, sans-serif;
-  --color-cream: #fff8ec;
-  --color-ink: #2d3142;
-  --color-sea: #2bb5a5;
-  --color-sun: #ffcc4d;
+  --font-sans: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
+  --color-cream: #faf7ef;
+  --color-paper: #fffdf7;
+  --color-ink: #2f5d46;
+  --color-sea: #3a7d5c;
+  --color-forest: #245a40;
+  --color-sun: #f6d58e;
+  --color-peach: #efb08c;
+  --color-sage: #e3ecd9;
 }
 
 html, body, #root {
@@ -29,4 +33,21 @@ input, select {
 
 button {
   cursor: pointer;
+}
+
+/* Tarjeta "de papel" con borde inferior marcado, como en un libro ilustrado. */
+.card-paper {
+  background: var(--color-paper);
+  border: 2px solid #e9e4d4;
+  border-bottom-width: 6px;
+  border-radius: 1.75rem;
+}
+
+.btn-3d {
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn-3d:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
 }

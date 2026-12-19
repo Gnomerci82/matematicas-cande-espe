@@ -21,7 +21,7 @@ export function Celebration({ message }: { message: string }) {
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-        className="rounded-3xl bg-white px-8 py-4 text-4xl font-extrabold text-sea shadow-lg"
+        className="card-paper px-8 py-4 text-4xl font-black text-forest"
       >
         {message}
       </motion.div>

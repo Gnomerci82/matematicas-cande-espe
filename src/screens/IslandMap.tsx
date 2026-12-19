@@ -1,58 +1,188 @@
 import { motion } from 'framer-motion'
+import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useProfiles } from '../app/profiles'
 import { useAutoSpeak, useSpeak } from '../app/useSpeak'
 import { getSubject } from '../core/subjects/registry'
+import type { Island } from '../core/subjects/types'
+import { StageIcon, Stars } from '../ui/scenery/Icons'
+import { PALETTES } from '../ui/scenery/palettes'
+import { Tree, TurtleMascot } from '../ui/scenery/IslandScene'
 import { TopBar } from '../ui/TopBar'
+
+interface Station {
+  id: string
+  title: string
+  intro: string
+  available: boolean
+  stars: number
+  to?: string
+}
+
+const W = 1000
+const ROW_H = 250
+const COLS = 3
+const PAD_X = 170
+const PAD_TOP = 120
+
+function stationPoints(n: number) {
+  return Array.from({ length: n }, (_, i) => {
+    const row = Math.floor(i / COLS)
+    const col = i % COLS
+    const c = row % 2 === 0 ? col : COLS - 1 - col
+    return { x: PAD_X + (c * (W - 2 * PAD_X)) / (COLS - 1), y: PAD_TOP + row * ROW_H }
+  })
+}
+
+/** Camino serpenteante que pasa por todas las paradas. */
+function roadPath(pts: { x: number; y: number }[]) {
+  if (!pts.length) return ''
+  let d = `M${pts[0].x - 120} ${pts[0].y}`
+  d += ` L${pts[0].x} ${pts[0].y}`
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]
+    const b = pts[i]
+    if (a.y === b.y) {
+      const mx = (a.x + b.x) / 2
+      d += ` C${mx} ${a.y - 30} ${mx} ${b.y + 30} ${b.x} ${b.y}`
+    } else {
+      const out = a.x > W / 2 ? 130 : -130
+      d += ` C${a.x + out} ${a.y} ${b.x + out} ${b.y} ${b.x} ${b.y}`
+    }
+  }
+  return d
+}
+
+function IslandRoadMap({ island, stations, onStation }: { island: Island; stations: Station[]; onStation(s: Station): void }) {
+  const p = PALETTES[island.id] ?? PALETTES.math
+  const pts = stationPoints(stations.length)
+  const rows = Math.ceil(stations.length / COLS)
+  const H = PAD_TOP + (rows - 1) * ROW_H + 170
+  const d = roadPath(pts)
+  const current = stations.findIndex((s) => s.available && s.stars < 5)
+  const trees = [
+    [60, 200], [940, 160], [70, 420], [930, 430], [500, 260], [300, 330], [700, 330], [60, 640], [940, 660],
+  ].filter(([, y]) => y < H - 40)
+
+  return (
+    <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
+        <rect width={W} height={H} fill={p.water} />
+        {[...Array(6)].map((_, i) => (
+          <path key={i} d={`M${(i * 173) % W} ${(i * 97) % H + 20} q10 -6 20 0`} stroke="#fff" strokeOpacity="0.6" strokeWidth="3" fill="none" />
+        ))}
+        <rect x="18" y="18" width={W - 36} height={H - 36} rx="90" fill={p.sand} />
+        <rect x="32" y="30" width={W - 64} height={H - 64} rx="80" fill={p.hillLight} />
+        <ellipse cx={W * 0.4} cy="90" rx="260" ry="40" fill="#fff" opacity="0.25" />
+        {trees.map(([x, y], i) => (
+          <Tree key={i} x={x} y={y} s={1.6} p={p} kind={i % 3 === 0 ? 'round' : 'pine'} />
+        ))}
+        {[[400, 200], [620, 420], [250, 470], [820, 250]].map(([x, y], i) => (
+          <path key={i} d={`M${x} ${y} l4 -10 l2 6 l4 -9`} stroke={p.treeLight} strokeWidth="2" fill="none" />
+        ))}
+        <path d={d} stroke="#e3c99a" strokeWidth="46" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={d} stroke="#f7e8c6" strokeWidth="38" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={d} stroke="#d9bd8c" strokeWidth="3" strokeDasharray="6 12" fill="none" strokeLinecap="round" />
+        {pts.map((pt, i) => (
+          <ellipse key={i} cx={pt.x} cy={pt.y + 28} rx="80" ry="22" fill={p.hill} opacity="0.35" />
+        ))}
+        {current >= 0 && <TurtleMascot x={pts[current].x - 95} y={pts[current].y + 16} s={1.6} />}
+      </svg>
+
+      {stations.map((s, i) => {
+        const pt = pts[i]
+        const isCurrent = i === current
+        return (
+          <motion.button
+            key={s.id}
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.08 * i, type: 'spring', stiffness: 220, damping: 18 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => onStation(s)}
+            className="absolute flex -translate-x-1/2 -translate-y-[62%] flex-col items-center gap-1"
+            style={{ left: `${(pt.x / W) * 100}%`, top: `${(pt.y / H) * 100}%` }}
+          >
+            <div className={`relative ${isCurrent ? 'rounded-full outline-3 outline-offset-4 outline-dashed outline-peach' : ''}`}>
+              <div className={s.available ? '' : 'opacity-50 saturate-50'}>
+                <StageIcon id={s.id} size={104} />
+              </div>
+              <span className={`absolute -left-2 -top-1 flex h-9 w-9 items-center justify-center rounded-full text-lg font-black text-white ${s.available ? 'bg-sea' : 'bg-[#a9ada0]'}`}>
+                {i + 1}
+              </span>
+              {!s.available && <span className="absolute -right-1 top-0 text-2xl">🔒</span>}
+              {isCurrent && (
+                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-peach px-3 text-sm font-extrabold text-white">
+                  Tu parada
+                </span>
+              )}
+            </div>
+            <span className={`mt-1 whitespace-nowrap rounded-xl px-3 py-1 text-xl font-extrabold ${isCurrent ? 'bg-[#fff3cf]' : 'bg-paper/85'} text-ink`}>
+              {s.title}
+            </span>
+            <Stars filled={s.stars} />
+          </motion.button>
+        )
+      })}
+    </div>
+  )
+}
 
 export function IslandMap() {
   const { subjectId = '' } = useParams()
   const subject = getSubject(subjectId)
   const navigate = useNavigate()
+  const { current } = useProfiles()
   const { speak } = useSpeak()
-  useAutoSpeak(subject ? 'Elegí una isla para explorar.' : undefined)
+  const [islandIdx, setIslandIdx] = useState(0)
+  useAutoSpeak(subject ? 'Seguí el camino. Tocá una parada para empezar.' : undefined)
 
   if (!subject || subject.status !== 'active') return <Navigate to="/materias" replace />
+  const island = subject.islands[islandIdx]
+  const progress = current?.progress[subject.id]
+
+  const stations: Station[] = [
+    ...(islandIdx === 0
+      ? [{ id: 'taller', title: 'Taller de práctica', intro: 'Contamos frutas en la canasta.', available: true, stars: 0, to: '/practica' }]
+      : []),
+    ...island.levels.map((l) => ({
+      id: l.id,
+      title: l.title,
+      intro: l.spokenIntro,
+      available: l.available,
+      stars: progress?.completedStageIds.includes(l.id) ? 5 : (progress?.missions[l.id]?.independentCorrect ?? 0),
+    })),
+  ]
+
+  const onStation = (s: Station) => {
+    if (s.to) {
+      navigate(s.to)
+      return
+    }
+    void speak(`${s.title}. ${s.intro}${s.available ? '' : ' Esta parada se abre muy pronto.'}`)
+  }
 
   return (
     <main className="flex h-full flex-col">
-      <TopBar
-        title={subject.title}
-        back="/materias"
-        right={
-          <button onClick={() => navigate('/practica')} className="h-16 rounded-2xl bg-sun px-6 text-xl font-extrabold shadow-md active:scale-95">
-            🧺 Taller de práctica
-          </button>
-        }
-      />
-      <div className="flex flex-1 gap-8 overflow-x-auto px-8 pb-8">
-        {subject.islands.map((island, i) => (
-          <motion.section
-            key={island.id}
-            initial={{ x: 40, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: i * 0.1 }}
-            className="relative flex min-w-[520px] flex-col rounded-[2.5rem] p-6 shadow-xl"
-            style={{ background: `linear-gradient(${island.theme.sky} 55%, ${island.theme.sand} 55%)` }}
+      <TopBar title={subject.title} back="/materias" />
+      <nav className="flex gap-3 px-6 pb-3">
+        {subject.islands.map((isl, i) => (
+          <button
+            key={isl.id}
+            onClick={() => {
+              setIslandIdx(i)
+              void speak(isl.title)
+            }}
+            className={`h-14 rounded-2xl px-5 text-xl font-extrabold ${i === islandIdx ? 'btn-3d bg-forest text-white' : 'card-paper text-ink'}`}
           >
-            <button onClick={() => void speak(island.title)} className="flex items-center gap-3 self-start rounded-full bg-white/80 px-4 py-2">
-              <span className="text-4xl">{island.theme.emoji}</span>
-              <span className="text-2xl font-extrabold">{island.title}</span>
-            </button>
-            <ol className="mt-6 flex flex-1 flex-col justify-around">
-              {island.levels.map((lvl, j) => (
-                <li key={lvl.id} className="flex items-center gap-4" style={{ marginLeft: j % 2 ? 120 : 20 }}>
-                  <button
-                    onClick={() => void speak(`${lvl.title}. ${lvl.spokenIntro}${lvl.available ? '' : ' Este nivel llega pronto.'}`)}
-                    className={`flex h-20 w-20 items-center justify-center rounded-full text-3xl font-extrabold shadow-lg ${lvl.available ? 'bg-sea text-white' : 'bg-white text-slate-400'}`}
-                  >
-                    {lvl.available ? lvl.order : '🔒'}
-                  </button>
-                  <span className="rounded-xl bg-white/80 px-3 py-1 text-xl font-bold">{lvl.title}</span>
-                </li>
-              ))}
-            </ol>
-          </motion.section>
+            {isl.theme.emoji} Isla {i + 1} · {isl.title.replace(/^Isla de /, '')}
+          </button>
         ))}
+      </nav>
+      <div className="flex-1 overflow-y-auto px-6 pb-6">
+        <div className="mx-auto max-w-[1100px]">
+          <IslandRoadMap key={island.id} island={island} stations={stations} onStation={onStation} />
+        </div>
       </div>
     </main>
   )

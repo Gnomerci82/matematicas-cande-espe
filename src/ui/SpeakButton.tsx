@@ -9,7 +9,7 @@ export function SpeakButton({ text, className = '' }: { text: SpokenText | strin
       type="button"
       aria-label="Escuchar"
       onClick={() => void speak(text)}
-      className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-3xl shadow-md active:scale-95 ${className}`}
+      className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-sun text-3xl btn-3d active:scale-95 ${className}`}
     >
       🔊
     </button>

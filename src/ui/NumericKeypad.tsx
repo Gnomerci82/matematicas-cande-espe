@@ -30,8 +30,8 @@ export function NumericKeypad({ value, onChange, onSubmit, maxLength = 4, disabl
           disabled={disabled || (k === 'listo' && value.length === 0)}
           aria-label={k === 'borrar' ? 'Borrar' : k === 'listo' ? 'Listo' : k}
           className={[
-            'flex h-[72px] w-[72px] items-center justify-center rounded-2xl text-3xl font-extrabold shadow-md disabled:opacity-40',
-            k === 'listo' ? 'bg-sea text-white' : k === 'borrar' ? 'bg-orange-100 text-orange-700' : 'bg-white text-ink',
+            'btn-3d flex h-[72px] w-[72px] items-center justify-center rounded-2xl text-3xl font-black disabled:opacity-40',
+            k === 'listo' ? 'bg-forest text-white' : k === 'borrar' ? 'bg-[#f8dccf] text-[#a2584f]' : 'bg-paper text-ink',
           ].join(' ')}
         >
           {k === 'borrar' ? '⌫' : k === 'listo' ? '✓' : k}
@@ -44,7 +44,7 @@ export function NumericKeypad({ value, onChange, onSubmit, maxLength = 4, disabl
 /** Visor del número que se está escribiendo. */
 export function AnswerDisplay({ value, placeholder = '?' }: { value: string; placeholder?: string }) {
   return (
-    <div className="flex h-24 min-w-40 items-center justify-center rounded-3xl border-4 border-dashed border-sea bg-white px-6 text-6xl font-extrabold tabular-nums">
+    <div className="flex h-24 min-w-40 items-center justify-center rounded-3xl border-4 border-dashed border-peach bg-paper text-ink px-6 text-6xl font-extrabold tabular-nums">
       {value || <span className="text-slate-300">{placeholder}</span>}
     </div>
   )

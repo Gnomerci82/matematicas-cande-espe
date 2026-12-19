@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { useAutoSpeak, useSpeak } from '../app/useSpeak'
 import { Avatar } from '../ui/Avatar'
+import { IslandScene, TurtleMascot } from '../ui/scenery/IslandScene'
 
 export function ProfileSelect() {
   const { ready, profiles, select } = useProfiles()
@@ -13,8 +14,11 @@ export function ProfileSelect() {
   if (!ready) return null
 
   return (
-    <main className="flex h-full flex-col items-center justify-center gap-10 p-8">
-      <h1 className="text-5xl font-extrabold">
+    <main className="relative flex h-full flex-col items-center justify-center gap-10 overflow-hidden p-8">
+      <IslandScene paletteId="math" className="absolute inset-0 -z-10 h-full w-full opacity-60">
+        <TurtleMascot x={120} y={185} s={1.2} />
+      </IslandScene>
+      <h1 className="rounded-3xl bg-paper/85 px-8 py-3 text-5xl font-black text-ink">
         {profiles.length ? '¿Quién va a jugar hoy?' : '¡Hola! Creemos los perfiles'}
       </h1>
       <div className="flex flex-wrap items-stretch justify-center gap-8">
@@ -26,11 +30,11 @@ export function ProfileSelect() {
                 void speak(`¡Hola, ${p.displayName}!`)
                 navigate('/materias')
               }}
-              className="flex w-64 flex-col items-center gap-3 rounded-[2rem] bg-white p-6 shadow-xl active:scale-95"
+              className="card-paper flex w-64 flex-col items-center gap-3 p-6 shadow-xl active:scale-95"
               style={{ borderBottom: `10px solid ${p.avatar.color}` }}
             >
               <Avatar config={p.avatar} size={170} />
-              <span className="text-4xl font-extrabold">{p.displayName}</span>
+              <span className="text-4xl font-black text-ink">{p.displayName}</span>
               <span className="text-xl text-slate-500">
                 🐚 {p.shells} · 🏅 {p.achievements.length}
               </span>
@@ -47,7 +51,7 @@ export function ProfileSelect() {
         {profiles.length < 4 && (
           <button
             onClick={() => navigate('/perfil/nuevo')}
-            className="flex w-64 flex-col items-center justify-center gap-3 rounded-[2rem] border-4 border-dashed border-slate-300 p-6 text-slate-500 active:scale-95"
+            className="flex w-64 flex-col items-center justify-center gap-3 rounded-[2rem] border-4 border-dashed border-[#cfc8b0] bg-paper/70 p-6 text-ink/70 active:scale-95"
           >
             <span className="text-7xl">＋</span>
             <span className="text-2xl font-bold">Nuevo perfil</span>

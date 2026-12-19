@@ -40,15 +40,15 @@ export function AutoAdvanceBar({ durationMs, onAdvance }: Props) {
 
   return (
     <div className="flex w-full items-center gap-4">
-      <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/70">
+      <div className="h-4 flex-1 overflow-hidden rounded-full bg-sage">
         <motion.div className="h-full rounded-full bg-sea" initial={{ width: '0%' }} animate={controls} />
       </div>
       {paused ? (
-        <button onClick={advance} className="h-16 min-w-40 rounded-2xl bg-sea px-6 text-2xl font-extrabold text-white shadow-md active:scale-95">
+        <button onClick={advance} className="h-16 min-w-40 rounded-2xl btn-3d bg-forest px-6 text-2xl font-extrabold text-white active:scale-95">
           Seguir ▶
         </button>
       ) : (
-        <button onClick={wait} className="h-16 min-w-40 rounded-2xl bg-white px-6 text-2xl font-extrabold text-sea shadow-md active:scale-95">
+        <button onClick={wait} className="h-16 min-w-40 rounded-2xl card-paper px-6 text-2xl font-extrabold text-forest active:scale-95">
           ✋ Esperar
         </button>
       )}

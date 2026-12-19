@@ -10,6 +10,29 @@ import { AnswerDisplay, NumericKeypad } from '../ui/NumericKeypad'
 import { SpeakButton } from '../ui/SpeakButton'
 import { TopBar } from '../ui/TopBar'
 
+function TreeBackdrop() {
+  return (
+    <svg viewBox="0 0 300 260" className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax meet" aria-hidden>
+      <rect x="138" y="150" width="24" height="110" rx="6" fill="#a07a58" />
+      <circle cx="150" cy="110" r="90" fill="#b5d39a" />
+      <circle cx="95" cy="130" r="55" fill="#a3c788" />
+      <circle cx="205" cy="125" r="60" fill="#a3c788" />
+      <ellipse cx="150" cy="258" rx="120" ry="10" fill="#8fbb78" />
+    </svg>
+  )
+}
+
+function BasketBackdrop() {
+  return (
+    <svg viewBox="0 0 300 260" className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMax meet" aria-hidden>
+      <path d="M90 120 Q150 30 210 120" stroke="#c49a63" strokeWidth="10" fill="none" />
+      <path d="M40 120 H260 L235 250 H65 Z" fill="#e2c08c" />
+      <path d="M48 160 H252 M56 200 H244" stroke="#c49a63" strokeWidth="6" />
+      <path d="M100 120 L95 250 M150 120 V250 M200 120 L205 250" stroke="#c49a63" strokeWidth="4" opacity="0.6" />
+    </svg>
+  )
+}
+
 const NUMBER_WORDS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce']
 const FRUITS = ['🍎', '🍐', '🍊', '🍓', '🍋']
 
@@ -92,7 +115,7 @@ export function Practice() {
   const fruit = (id: string, idx: number) => (
     <motion.span
       layoutId={id}
-      className="block text-6xl"
+      className="relative block text-6xl drop-shadow"
       animate={counting === idx ? { scale: 1.4, rotate: [0, -10, 10, 0] } : { scale: 1 }}
     >
       {exercise.fruit}
@@ -106,23 +129,25 @@ export function Practice() {
     <main className="flex h-full flex-col">
       <TopBar title="Taller de práctica" back="/materia/math" />
       <div className="grid flex-1 grid-cols-[1fr_auto] gap-6 px-6 pb-6">
-        <section className="flex flex-col gap-4 rounded-[2rem] bg-white/60 p-5">
+        <section className="card-paper flex flex-col gap-4 p-5">
           <div className="flex items-center gap-4">
             <SpeakButton text={prompt} />
-            <p className="text-3xl font-extrabold">{prompt.text}</p>
+            <p className="text-3xl font-black text-ink">{prompt.text}</p>
           </div>
           <DragOrTapProvider onMove={onMove}>
             <div className="grid flex-1 grid-cols-2 gap-6">
-              <DropZone id="tree" className="flex flex-wrap content-start gap-2 rounded-[2rem] bg-green-100 p-4">
-                <span className="w-full text-xl font-bold text-green-800">🌳 Árbol</span>
+              <DropZone id="tree" className="relative flex flex-wrap content-start gap-2 overflow-hidden rounded-[2rem] bg-[#e3ecd9] p-4 pt-14">
+                <TreeBackdrop />
+                <span className="absolute left-4 top-3 rounded-full bg-paper/90 px-3 text-xl font-extrabold text-ink">Árbol</span>
                 {outside.map((id) => (
                   <DraggableItem key={id} id={id} disabled={phase !== 'answering'}>
                     {fruit(id, -1)}
                   </DraggableItem>
                 ))}
               </DropZone>
-              <DropZone id="basket" className="flex flex-wrap content-start gap-2 rounded-[2rem] bg-amber-100 p-4">
-                <span className="w-full text-xl font-bold text-amber-800">🧺 Canasta</span>
+              <DropZone id="basket" className="relative flex flex-wrap content-start gap-2 overflow-hidden rounded-[2rem] bg-[#f6ead0] p-4 pt-14">
+                <BasketBackdrop />
+                <span className="absolute left-4 top-3 rounded-full bg-paper/90 px-3 text-xl font-extrabold text-ink">Canasta</span>
                 {inside.map((id, idx) => (
                   <DraggableItem key={id} id={id} disabled={phase !== 'answering'}>
                     {fruit(id, idx)}
@@ -135,7 +160,7 @@ export function Practice() {
             <AnimatePresence mode="wait">
               {phase === 'celebrating' && message && <Celebration key="c" message={message} />}
               {phase === 'helping' && message && (
-                <motion.div key="h" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-3xl bg-white px-6 py-3 text-3xl font-bold text-ink shadow">
+                <motion.div key="h" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card-paper px-6 py-3 text-3xl font-extrabold text-ink">
                   💡 {message}
                 </motion.div>
               )}
