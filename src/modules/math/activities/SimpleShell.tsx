@@ -3,6 +3,7 @@ import { AutoAdvanceBar } from '../../../ui/AutoAdvanceBar'
 import { Celebration } from '../../../ui/Celebration'
 import { AnswerDisplay, NumericKeypad } from '../../../ui/NumericKeypad'
 import { SpeakButton } from '../../../ui/SpeakButton'
+import { phrase } from '../../../services/voice/phrases'
 import type { MathExercise } from '../engine'
 import type { useActivityKit } from './useActivityKit'
 
@@ -12,7 +13,9 @@ interface Props {
   kit: ReturnType<typeof useActivityKit>
   /** Frase extra después de la consigna. */
   extraSpeech?: string
+  /** Pista tras un error (sin "Casi.": la app agrega un comienzo variado). */
   hint: string
+  /** Lo que se dice al acertar (sin "¡Sí!": la app agrega un festejo variado). */
   successText: string
   /** Animación de ayuda propia de la actividad. Debe dejar a la vista la respuesta. */
   demonstrate(): Promise<void>
@@ -28,6 +31,7 @@ export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, de
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(ex.prompt.text)
+  const [cheer, setCheer] = useState('')
 
   useEffect(() => {
     void (async () => {
@@ -41,7 +45,9 @@ export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, de
   const finish = async (wasAssisted: boolean) => {
     setDone(true)
     void kit.record({ exerciseId: ex.id, stageId: ex.stageId, skillId: ex.skillId, conceptual: false, outcome: wasAssisted ? 'assisted' : 'independent-correct', hintsUsed: wasAssisted ? 1 : 0 })
-    await kit.say(successText)
+    const c = wasAssisted ? phrase('together') : phrase('great', { name: kit.name })
+    setCheer(c)
+    await kit.say(`${c} ${successText}`)
   }
 
   const help = async () => {
@@ -62,8 +68,9 @@ export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, de
     const m = mistakes + 1
     setMistakes(m)
     if (m >= 2) return help()
-    setMessage(hint)
-    await kit.say(hint)
+    const h = `${phrase('almost')} ${hint}`
+    setMessage(h)
+    await kit.say(h)
   }
 
   return (
@@ -77,7 +84,7 @@ export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, de
         <div className="flex min-h-24 flex-col items-center justify-center gap-3">
           {done ? (
             <>
-              <Celebration message={assisted ? '¡Lo resolvimos juntas!' : `¡Muy bien, ${kit.name}!`} />
+              <Celebration message={cheer} />
               <div className="w-full max-w-2xl">
                 <AutoAdvanceBar durationMs={kit.autoAdvanceMs} onAdvance={() => onNext(assisted)} />
               </div>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { useAutoSpeak, useSpeak } from '../app/useSpeak'
 import { Avatar } from '../ui/Avatar'
+import { VolumeButton } from '../ui/VolumeButton'
 import { IslandScene, TurtleMascot } from '../ui/scenery/IslandScene'
 
 export function ProfileSelect() {
@@ -18,6 +19,9 @@ export function ProfileSelect() {
       <IslandScene paletteId="math" className="absolute inset-0 -z-10 h-full w-full opacity-60">
         <TurtleMascot x={120} y={185} s={1.2} />
       </IslandScene>
+      <div className="absolute right-6 top-4">
+        <VolumeButton />
+      </div>
       <h1 className="rounded-3xl bg-paper/85 px-8 py-3 text-5xl font-black text-ink">
         {profiles.length ? '¿Quién va a jugar hoy?' : '¡Hola! Creemos los perfiles'}
       </h1>

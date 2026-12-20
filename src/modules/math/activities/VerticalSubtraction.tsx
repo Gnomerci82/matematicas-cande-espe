@@ -5,6 +5,7 @@ import { AutoAdvanceBar } from '../../../ui/AutoAdvanceBar'
 import { Celebration } from '../../../ui/Celebration'
 import { NumericKeypad } from '../../../ui/NumericKeypad'
 import { SpeakButton } from '../../../ui/SpeakButton'
+import { phrase } from '../../../services/voice/phrases'
 import {
   checkSubColumn,
   generateSubtraction,
@@ -74,6 +75,7 @@ function SubtractionBoard({
   const [answers, setAnswers] = useState<(number | undefined)[]>(() => ex.columns.map(() => undefined))
   const [typed, setTyped] = useState('')
   const [mistakes, setMistakes] = useState(0)
+  const [cheer, setCheer] = useState('')
   const [assisted, setAssisted] = useState(guided)
   const [message, setMessage] = useState('')
   const [counting, setCounting] = useState<{ ids: string[]; upTo: number } | null>(null)
@@ -176,7 +178,7 @@ function SubtractionBoard({
       setCounting({ ids, upTo: i + 1 })
       await kit.say(NUMBER_WORDS[i + 1] ?? String(i + 1))
     }
-    await kit.say(`Son ${col.result}. Lo anotamos abajo.`)
+    await kit.say(`Son ${col.result}. ${phrase('writeDown')}`)
     setBusy(false)
     finishColumn(col.result)
   }
@@ -193,7 +195,7 @@ function SubtractionBoard({
     const value = Number(typed)
     const res = checkSubColumn(col, value)
     if (res.correct) {
-      void kit.say(`¡Sí! ${value}.`)
+      void kit.say(`${phrase('yes')} ${value}.`)
       finishColumn(value)
       return
     }
@@ -205,15 +207,17 @@ function SubtractionBoard({
       res.error === 'subtracted-smaller-from-larger'
         ? `¡Ojo! Arriba hay ${col.top} porque pedimos prestado. Contá los ${names.blocks} que quedaron.`
         : res.error === 'forgot-lend'
-          ? `Casi. Acordate que prestamos una ${names.one}: ahora hay una menos.`
-          : `Buen intento. Contá con calma los ${names.blocks} que no tachamos.`
+          ? `${phrase('almost')} Acordate que prestamos una ${names.one}: ahora hay una menos.`
+          : `${phrase('almost')} Contá con calma los ${names.blocks} que no tachamos.`
     setMessage(hint)
     await kit.say(hint)
   }
 
   useEffect(() => {
     if (phase !== 'done') return
-    void kit.say(`${assisted ? '¡Lo logramos!' : `¡Muy bien, ${kit.name}!`} ${ex.operands[0]} menos ${ex.operands[1]} es ${ex.answer}.`)
+    const c = assisted ? phrase('together') : phrase('great', { name: kit.name })
+    setCheer(c)
+    void kit.say(`${c} ${ex.operands[0]} menos ${ex.operands[1]} es ${ex.answer}.`)
     void kit.record({ exerciseId: ex.id, stageId: ex.stageId, skillId: ex.skillId, conceptual: false, outcome: assisted ? 'assisted' : 'independent-correct', hintsUsed: assisted ? 1 : 0 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
@@ -306,7 +310,7 @@ function SubtractionBoard({
         <div className="flex min-h-20 items-center justify-center">
           {phase === 'done' ? (
             <div className="flex w-full flex-col items-center gap-3">
-              <Celebration message={guided ? '¡Primera hecha juntas!' : assisted ? '¡Lo resolvimos juntas!' : `¡Muy bien, ${kit.name}!`} />
+              <Celebration message={guided ? '¡Primera hecha juntas!' : cheer} />
               <div className="w-full max-w-2xl">
                 <AutoAdvanceBar durationMs={kit.autoAdvanceMs} onAdvance={() => onNext(assisted)} />
               </div>

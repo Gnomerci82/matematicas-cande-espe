@@ -50,8 +50,8 @@ function Board({ ex, intro, kit, onNext }: { ex: PlaceValueExercise; intro: stri
       intro={intro}
       kit={kit}
       extraSpeech="Cada barra es una decena, vale diez. Cada cubito es una unidad, vale uno."
-      hint="Casi. Primero contá las barras de diez en diez, y después sumá los cubitos."
-      successText={`¡Sí! ${ex.tens} decenas y ${ex.units} unidades son ${ex.answer}.`}
+      hint="Primero contá las barras de diez en diez, y después sumá los cubitos."
+      successText={`${ex.tens} decenas y ${ex.units} unidades son ${ex.answer}.`}
       demonstrate={demonstrate}
       onNext={onNext}
     >
