@@ -5,6 +5,7 @@ import { AutoAdvanceBar } from '../../../ui/AutoAdvanceBar'
 import { Celebration } from '../../../ui/Celebration'
 import { NumericKeypad } from '../../../ui/NumericKeypad'
 import { SpeakButton } from '../../../ui/SpeakButton'
+import { phrase } from '../../../services/voice/phrases'
 import {
   checkColumn,
   generateAddition,
@@ -88,6 +89,7 @@ function AdditionBoard({
   const [answers, setAnswers] = useState<(number | undefined)[]>(() => ex.columns.map(() => undefined))
   const [typed, setTyped] = useState('')
   const [mistakes, setMistakes] = useState(0)
+  const [cheer, setCheer] = useState('')
   const [assisted, setAssisted] = useState(guided)
   const [message, setMessage] = useState<string>('')
   const [counting, setCounting] = useState<{ ids: string[]; upTo: number } | null>(null)
@@ -213,7 +215,7 @@ function AdditionBoard({
     setMessage(`Contemos juntas las ${names.many}.`)
     await kit.say(`Contemos juntas las ${names.many}.`)
     await countAloud()
-    await kit.say(`Son ${col.result}. Lo anotamos abajo.`)
+    await kit.say(`Son ${col.result}. ${phrase('writeDown')}`)
     setBusy(false)
     finishColumn(col.result)
   }
@@ -230,7 +232,7 @@ function AdditionBoard({
     const value = Number(typed)
     const res = checkColumn(col, value)
     if (res.correct) {
-      void kit.say(`¡Sí! ${value}.`)
+      void kit.say(`${phrase('yes')} ${value}.`)
       finishColumn(value)
       return
     }
@@ -243,10 +245,10 @@ function AdditionBoard({
     }
     const hint =
       res.error === 'forgot-carry'
-        ? '¡Casi! Mirá arriba: llevamos 1. Contalo también.'
+        ? `${phrase('almost')} Mirá arriba: llevamos 1. Contalo también.`
         : res.error === 'wrote-total'
           ? `En cada columna va un solo número. Contá las ${names.many} que quedaron.`
-          : `Buen intento. Mirá los ${names.blocks} y contalos con calma.`
+          : `${phrase('almost')} Mirá los ${names.blocks} y contalos con calma.`
     setMessage(hint)
     await kit.say(hint)
   }
@@ -254,8 +256,9 @@ function AdditionBoard({
   // Al terminar: festejo y registro.
   useEffect(() => {
     if (phase !== 'done') return
-    const text = assisted ? `¡Lo logramos! ${ex.operands[0]} más ${ex.operands[1]} es ${ex.answer}.` : `¡Muy bien, ${kit.name}! ${ex.operands[0]} más ${ex.operands[1]} es ${ex.answer}.`
-    void kit.say(text)
+    const c = assisted ? phrase('together') : phrase('great', { name: kit.name })
+    setCheer(c)
+    void kit.say(`${c} ${ex.operands[0]} más ${ex.operands[1]} es ${ex.answer}.`)
     void kit.record({
       exerciseId: ex.id,
       stageId: ex.stageId,
@@ -325,7 +328,7 @@ function AdditionBoard({
         <div className="flex min-h-20 items-center justify-center gap-4">
           {phase === 'done' ? (
             <div className="flex w-full flex-col items-center gap-3">
-              <Celebration message={guided ? '¡Primera hecha juntas!' : assisted ? '¡Lo resolvimos juntas!' : `¡Muy bien, ${kit.name}!`} />
+              <Celebration message={guided ? '¡Primera hecha juntas!' : cheer} />
               <div className="w-full max-w-2xl">
                 <AutoAdvanceBar durationMs={kit.autoAdvanceMs} onAdvance={() => onNext(assisted)} />
               </div>

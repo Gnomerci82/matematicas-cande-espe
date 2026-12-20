@@ -1,13 +1,8 @@
+import { phrase } from '../../services/voice/phrases'
 import type { ITutorService, TutorContext, TutorResponse } from './types'
 
 export type TutorRule = (ctx: TutorContext) => TutorResponse | undefined
 
-const CELEBRATIONS = ['¡Muy bien!', '¡Excelente!', '¡Lo lograste!', '¡Qué bien pensado!', '¡Genial!']
-const MISTAKE_OPENERS = [
-  'Casi. Miremos juntas otra vez.',
-  'Buen intento. Esto nos da una pista.',
-  'Vamos paso a paso, sin apuro.',
-]
 
 /**
  * Tutor basado en reglas. Cada módulo registra reglas por habilidad;
@@ -36,7 +31,7 @@ export class LocalRuleTutor implements ITutorService {
     return (
       this.fromRules(ctx) ?? {
         tone: 'hint',
-        steps: [{ say: { text: MISTAKE_OPENERS[ctx.exercise.seed % MISTAKE_OPENERS.length] } }],
+        steps: [{ say: { text: `${phrase('almost')} Miremos juntas otra vez, paso a paso.` } }],
       }
     )
   }
@@ -46,8 +41,7 @@ export class LocalRuleTutor implements ITutorService {
   }
 
   async onSuccess(ctx: TutorContext): Promise<TutorResponse> {
-    const text = CELEBRATIONS[ctx.exercise.seed % CELEBRATIONS.length]
-    return { tone: 'celebrate', steps: [{ say: { text: `${text} ${ctx.child.name}` } }] }
+    return { tone: 'celebrate', steps: [{ say: { text: phrase('great', { name: ctx.child.name }) } }] }
   }
 
   async explainConcept(_conceptId: string, ctx: TutorContext): Promise<TutorResponse> {

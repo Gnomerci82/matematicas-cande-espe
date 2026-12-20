@@ -6,6 +6,7 @@ import { useProfiles } from '../app/profiles'
 import { useServices } from '../app/services'
 import type { VoiceOption } from '../services/voice/types'
 import { AVATAR_COLORS, Avatar, CHARACTERS } from '../ui/Avatar'
+import { useVolume } from '../ui/VolumeButton'
 
 const ACCESSORIES: { id: NonNullable<AvatarConfig['accessory']>; label: string }[] = [
   { id: 'ninguno', label: 'Nada' },
@@ -28,6 +29,7 @@ export function ProfileEdit() {
   const [prefs, setPrefs] = useState<ChildProfile['preferences']>(existing?.preferences ?? defaultPreferencesForAge(6))
   const [voices, setVoices] = useState<VoiceOption[]>(() => voice.listSpanishVoices())
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [volume, setVolume] = useVolume()
 
   useEffect(() => voice.onVoicesChanged(() => setVoices(voice.listSpanishVoices())), [voice])
 
@@ -150,12 +152,26 @@ export function ProfileEdit() {
               />
               <span className="w-12 tabular-nums">{prefs.speechRate.toFixed(2)}</span>
             </label>
+            <label className="flex items-center gap-4 text-lg">
+              Volumen
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={volume}
+                onChange={(e) => setVolume(Number(e.target.value))}
+                className="h-10 flex-1"
+              />
+              <span className="w-12 tabular-nums">{Math.round(volume * 100)}%</span>
+            </label>
+            <p className="-mt-2 text-sm text-slate-500">El volumen vale para toda la tablet. También se cambia con el parlante de arriba a la derecha.</p>
             <label className="flex items-center gap-3 text-lg">
               <input type="checkbox" checked={prefs.autoSpeak} onChange={(e) => setPrefs({ ...prefs, autoSpeak: e.target.checked })} className="h-7 w-7" />
               Leer en voz alta automáticamente
             </label>
             <button
-              onClick={() => void voice.speak(`Hola ${name || ''}, ¿jugamos con los números?`, { rate: prefs.speechRate, voiceURI: prefs.voiceURI })}
+              onClick={() => void voice.speak(`¡Hola${name ? `, ${name}` : ''}! ¿Jugamos con los números? Primero miramos, después contamos. ¡Muy bien!`, { rate: prefs.speechRate, voiceURI: prefs.voiceURI })}
               className="h-14 self-start rounded-2xl bg-sun px-5 text-lg font-bold"
             >
               🔊 Probar voz
