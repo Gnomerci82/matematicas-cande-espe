@@ -4,7 +4,7 @@ import { useProfiles } from '../app/profiles'
 import { Avatar } from './Avatar'
 import { VolumeButton } from './VolumeButton'
 
-export function TopBar({ title, back, right }: { title: string; back?: string; right?: ReactNode }) {
+export function TopBar({ title, back, right, below }: { title: string; back?: string; right?: ReactNode; below?: ReactNode }) {
   const navigate = useNavigate()
   const { current } = useProfiles()
   return (
@@ -18,7 +18,10 @@ export function TopBar({ title, back, right }: { title: string; back?: string; r
           ←
         </button>
       )}
-      <h1 className="flex-1 text-4xl font-black tracking-tight text-ink">{title}</h1>
+      <div className="min-w-0 flex-1">
+        <h1 className={`${below ? 'text-2xl leading-tight' : 'text-4xl'} font-black tracking-tight text-ink`}>{title}</h1>
+        {below}
+      </div>
       {right}
       <VolumeButton />
       {current && (

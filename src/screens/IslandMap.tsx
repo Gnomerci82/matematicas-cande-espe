@@ -4,17 +4,22 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { useAutoSpeak, useSpeak } from '../app/useSpeak'
 import { getSubject } from '../core/subjects/registry'
+import { isCompleted, isUnlocked, missionOf } from '../core/mission/progress'
 import type { Island } from '../core/subjects/types'
 import { StageIcon, Stars } from '../ui/scenery/Icons'
 import { PALETTES } from '../ui/scenery/palettes'
 import { Tree, TurtleMascot } from '../ui/scenery/IslandScene'
+import { StageSheet } from '../ui/StageSheet'
 import { TopBar } from '../ui/TopBar'
 
 interface Station {
   id: string
   title: string
   intro: string
+  /** Ya programado. */
   available: boolean
+  /** Se puede jugar ahora. */
+  open: boolean
   stars: number
   to?: string
 }
@@ -59,8 +64,8 @@ function IslandRoadMap({ island, stations, onStation }: { island: Island; statio
   const rows = Math.ceil(stations.length / COLS)
   const H = PAD_TOP + (rows - 1) * ROW_H + 170
   const d = roadPath(pts)
-  const firstLevel = stations.findIndex((s) => s.id !== 'taller' && s.available && s.stars < 5)
-  const current = firstLevel >= 0 ? firstLevel : stations.findIndex((s) => s.available && s.stars < 5)
+  const firstLevel = stations.findIndex((s) => s.id !== 'taller' && s.open && s.stars < 5)
+  const current = firstLevel >= 0 ? firstLevel : stations.findIndex((s) => s.open && s.stars < 5)
   const trees = [
     [60, 200], [940, 160], [70, 420], [930, 430], [500, 260], [300, 330], [700, 330], [60, 640], [940, 660],
   ].filter(([, y]) => y < H - 40)
@@ -105,13 +110,13 @@ function IslandRoadMap({ island, stations, onStation }: { island: Island; statio
             style={{ left: `${(pt.x / W) * 100}%`, top: `${(pt.y / H) * 100}%` }}
           >
             <div className={`relative ${isCurrent ? 'rounded-full outline-3 outline-offset-4 outline-dashed outline-peach' : ''}`}>
-              <div className={s.available ? '' : 'opacity-50 saturate-50'}>
+              <div className={s.open ? '' : 'opacity-50 saturate-50'}>
                 <StageIcon id={s.id} size={104} />
               </div>
-              <span className={`absolute -left-2 -top-1 flex h-9 w-9 items-center justify-center rounded-full text-lg font-black text-white ${s.available ? 'bg-sea' : 'bg-[#a9ada0]'}`}>
+              <span className={`absolute -left-2 -top-1 flex h-9 w-9 items-center justify-center rounded-full text-lg font-black text-white ${s.open ? 'bg-sea' : 'bg-[#a9ada0]'}`}>
                 {i + 1}
               </span>
-              {!s.available && <span className="absolute -right-1 top-0 text-2xl">🔒</span>}
+              {!s.open && <span className="absolute -right-1 top-0 text-2xl">🔒</span>}
               {isCurrent && (
                 <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-peach px-3 text-sm font-extrabold text-white">
                   Tu parada
@@ -136,6 +141,7 @@ export function IslandMap() {
   const { current } = useProfiles()
   const { speak } = useSpeak()
   const [islandIdx, setIslandIdx] = useState(0)
+  const [selected, setSelected] = useState<Station | null>(null)
   useAutoSpeak(subject ? 'Seguí el camino. Tocá una parada para empezar.' : undefined)
 
   if (!subject || subject.status !== 'active') return <Navigate to="/materias" replace />
@@ -144,15 +150,15 @@ export function IslandMap() {
 
   const stations: Station[] = [
     ...(islandIdx === 0
-      ? [{ id: 'taller', title: 'Taller de práctica', intro: 'Contamos frutas en la canasta.', available: true, stars: 0, to: '/practica' }]
+      ? [{ id: 'taller', title: 'Taller de práctica', intro: 'Contamos frutas en la canasta.', available: true, open: true, stars: 0, to: '/practica' }]
       : []),
     ...island.levels.map((l) => ({
       id: l.id,
       title: l.title,
       intro: l.spokenIntro,
       available: l.available,
-      stars: progress?.completedStageIds.includes(l.id) ? 5 : (progress?.missions[l.id]?.independentCorrect ?? 0),
-      to: l.available ? `/materia/${subject.id}/nivel/${l.id}` : undefined,
+      open: isUnlocked(progress, island, l),
+      stars: isCompleted(progress, l.id) ? 5 : missionOf(progress, l).independentCorrect,
     })),
   ]
 
@@ -162,7 +168,11 @@ export function IslandMap() {
       navigate(s.to)
       return
     }
-    void speak(`${s.title}. ${s.intro}${s.available ? '' : ' Esta parada se abre muy pronto.'}`)
+    if (s.available) {
+      setSelected(s)
+      return
+    }
+    void speak(`${s.title}. ${s.intro} Esta parada se abre muy pronto.`)
   }
 
   return (
@@ -187,6 +197,19 @@ export function IslandMap() {
           <IslandRoadMap key={island.id} island={island} stations={stations} onStation={onStation} />
         </div>
       </div>
+      {selected && (
+        <StageSheet
+          id={selected.id}
+          title={selected.title}
+          intro={selected.intro}
+          open={selected.open}
+          completed={isCompleted(progress, selected.id)}
+          stars={selected.stars}
+          onPlay={() => navigate(`/materia/${subject.id}/nivel/${selected.id}`)}
+          onSkip={() => navigate(`/materia/${subject.id}/nivel/${selected.id}/prueba`)}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </main>
   )
 }

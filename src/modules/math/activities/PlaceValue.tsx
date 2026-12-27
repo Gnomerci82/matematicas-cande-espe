@@ -1,22 +1,22 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import type { ActivityProps } from '../../../core/subjects/types'
-import { generatePlaceValue, tierFromIndependent, type PlaceValueExercise } from '../engine'
+import { generatePlaceValue, type PlaceValueExercise } from '../engine'
 import { Cube, Rod } from '../manipulatives/Blocks'
 import { SimpleShell } from './SimpleShell'
 import { newSeed, useActivityKit } from './useActivityKit'
 
-export function PlaceValue({ stage }: ActivityProps) {
-  const kit = useActivityKit()
-  const tier = (extra = 0) => tierFromIndependent(kit.independentCount(stage.id) + extra)
-  const [ex, setEx] = useState<PlaceValueExercise>(() => generatePlaceValue(newSeed(), { age: kit.age }, tier()))
+export function PlaceValue({ stage, onAdvance }: ActivityProps) {
+  const kit = useActivityKit(stage)
+  const [ex, setEx] = useState<PlaceValueExercise>(() => generatePlaceValue(newSeed(), { age: kit.age }, kit.tier))
   const [intro, setIntro] = useState<string | null>(null)
   const next = (assisted: boolean) => {
+    if (onAdvance(assisted)) return
     if (assisted) {
-      setEx({ ...generatePlaceValue(newSeed(), { age: kit.age }, tier(), ex.answer), isomorphOf: ex.id })
+      setEx({ ...generatePlaceValue(newSeed(), { age: kit.age }, kit.tier, ex.answer), isomorphOf: ex.id })
       setIntro('¡Lo resolvimos juntas! Ahora probá con otro número vos sola.')
     } else {
-      setEx(generatePlaceValue(newSeed(), { age: kit.age }, tier(1), ex.answer))
+      setEx(generatePlaceValue(newSeed(), { age: kit.age }, kit.tier, ex.answer))
       setIntro(null)
     }
   }

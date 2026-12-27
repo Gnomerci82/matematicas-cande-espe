@@ -1,6 +1,4 @@
-/**
- * Misión Tortuga. Solo los tipos en el Hito 1; el reducer llega en el Hito 3.
- */
+/** Misión Tortuga. La lógica está en missionReducer.ts. */
 export type MissionPhase =
   | 'idle'
   | 'presenting'
@@ -20,16 +18,20 @@ export interface MissionState {
   currentExerciseId?: string
   pendingIsomorph: boolean
   assistedSinceLastIndependent: number
-  seedCursor: number
+  /** Conceptos ya preguntados, para no repetir enseguida la misma pregunta. */
+  conceptsAsked: string[]
+  /** La última conceptual necesitó ayuda: antes de otra, va un ejercicio común. */
+  conceptualRest: boolean
   completedAt?: string
 }
 
 export type MissionEvent =
   | { type: 'START' }
   | { type: 'EXERCISE_READY'; exerciseId: string }
+  | { type: 'PROMPT_READ' }
   | { type: 'ANSWER'; correct: boolean; conceptual: boolean }
   | { type: 'HELP_REQUESTED' }
-  | { type: 'SCAFFOLD_DONE' }
+  | { type: 'SCAFFOLD_DONE'; conceptual: boolean }
   | { type: 'WAIT' }
   | { type: 'CONTINUE' }
-  | { type: 'ADVANCE' }
+  | { type: 'ADVANCE'; at: string }

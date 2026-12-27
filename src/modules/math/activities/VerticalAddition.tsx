@@ -14,7 +14,6 @@ import {
   PLACE_NAME,
   PLACES,
   type Place,
-  tierFromIndependent,
   type VerticalAdditionExercise,
 } from '../engine'
 import { AnimatedBlock, type Owner } from '../manipulatives/Blocks'
@@ -46,22 +45,21 @@ function initialBlocks(ex: VerticalAdditionExercise): BlockState[] {
   return blocks
 }
 
-export function VerticalAddition({ stage }: ActivityProps) {
+export function VerticalAddition({ stage, guideFirst, onAdvance }: ActivityProps) {
   const mode = stage.id === 'add-vertical-carry' ? 'carry' : 'none'
-  const kit = useActivityKit()
-  const tier = () => tierFromIndependent(kit.independentCount(stage.id))
-  const [exercise, setExercise] = useState<VerticalAdditionExercise>(() => generateAddition(newSeed(), { age: kit.age }, mode, tier()))
-  const [intro, setIntro] = useState<string | null>('¡Hagamos la primera juntas! Te voy diciendo cada paso.')
-  const [guided, setGuided] = useState(true)
+  const kit = useActivityKit(stage)
+  const [exercise, setExercise] = useState<VerticalAdditionExercise>(() => generateAddition(newSeed(), { age: kit.age }, mode, kit.tier))
+  const [intro, setIntro] = useState<string | null>(guideFirst ? '¡Hagamos la primera juntas! Te voy diciendo cada paso.' : null)
+  const [guided, setGuided] = useState(guideFirst)
 
   const next = (assisted: boolean) => {
+    if (onAdvance(assisted)) return
     setGuided(false)
     if (assisted) {
-      setExercise(generateAdditionIsomorph(exercise, newSeed(), { age: kit.age }))
+      setExercise(kit.easier ? generateAddition(newSeed(), { age: kit.age }, mode, 0) : generateAdditionIsomorph(exercise, newSeed(), { age: kit.age }))
       setIntro('¡Lo resolvimos juntas! Ahora probá una parecida vos sola.')
     } else {
-      // +1 porque el acierto recién guardado todavía no se ve en el perfil de este render.
-      setExercise(generateAddition(newSeed(), { age: kit.age }, mode, tierFromIndependent(kit.independentCount(stage.id) + 1)))
+      setExercise(generateAddition(newSeed(), { age: kit.age }, mode, kit.tier))
       setIntro(null)
     }
   }
@@ -239,6 +237,7 @@ function AdditionBoard({
     setTyped('')
     const m = mistakes + 1
     setMistakes(m)
+    setAssisted(true)
     if (m >= 2) {
       await demonstrate()
       return

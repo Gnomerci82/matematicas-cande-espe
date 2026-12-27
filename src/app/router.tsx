@@ -5,6 +5,7 @@ import { Practice } from '../screens/Practice'
 import { ProfileEdit } from '../screens/ProfileEdit'
 import { ProfileSelect } from '../screens/ProfileSelect'
 import { SubjectSelect } from '../screens/SubjectSelect'
+import { SkipTest } from '../screens/SkipTest'
 import { RequireProfile } from './RequireProfile'
 
 // Hash router: funciona en GitHub Pages y sin conexión sin configurar el servidor.
@@ -18,6 +19,7 @@ export const router = createHashRouter([
       { path: '/materias', element: <SubjectSelect /> },
       { path: '/materia/:subjectId', element: <IslandMap /> },
       { path: '/materia/:subjectId/nivel/:stageId', element: <ActivityHost /> },
+      { path: '/materia/:subjectId/nivel/:stageId/prueba', element: <SkipTest /> },
       { path: '/practica', element: <Practice /> },
     ],
   },
