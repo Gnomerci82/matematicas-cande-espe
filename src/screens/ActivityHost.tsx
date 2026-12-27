@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { pickConcept } from '../core/mission/concepts'
 import { nextKind } from '../core/mission/missionReducer'
-import { isCompleted, isUnlocked, missionOf } from '../core/mission/progress'
+import { isCompleted, isUnlocked, missionOf, nextStage } from '../core/mission/progress'
 import { emptySubjectProgress } from '../core/profile/factory'
 import { recordAttempt } from '../core/profile/progress'
 import { getSubject } from '../core/subjects/registry'
@@ -52,7 +52,7 @@ function StageSession({ subject, island, stage }: { subject: SubjectModule; isla
   )
 
   const back = `/materia/${subject.id}`
-  const next = island.levels.find((l) => l.order > stage.order && l.available && !isCompleted(progress, l.id))
+  const next = nextStage(progress, island, stage)
 
   const finishLesson = async () => {
     setShowLesson(false)
@@ -111,7 +111,7 @@ function StageSession({ subject, island, stage }: { subject: SubjectModule; isla
           )
         }
         right={
-          lesson && !showLesson && view.kind !== 'complete' ? (
+          lesson && !showLesson && view.kind === 'exercise' ? (
             <button onClick={() => setShowLesson(true)} className="card-paper h-16 px-5 text-xl font-extrabold text-ink">
               📖 Explicación
             </button>

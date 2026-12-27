@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pickConcept } from '../src/core/mission/concepts'
 import { goalMet, initialMission, missionReducer, nextKind } from '../src/core/mission/missionReducer'
-import { completeStage, isCompleted, isUnlocked, missionOf, needsEasier } from '../src/core/mission/progress'
+import { completeStage, isCompleted, isUnlocked, missionOf, needsEasier, nextStage } from '../src/core/mission/progress'
 import type { MissionEvent, MissionState } from '../src/core/mission/types'
 import { createProfile, emptySubjectProgress } from '../src/core/profile/factory'
 import { recordAttempt } from '../src/core/profile/progress'
@@ -136,6 +136,12 @@ describe('progreso de la misión', () => {
     expect(p.skippedStageIds).toEqual(['place-value'])
     const open = island.levels.filter((l) => isUnlocked(p, island, l)).map((l) => l.id)
     expect(open).toEqual(['add-small', 'make-ten', 'place-value', 'add-vertical-no-carry'])
+  })
+
+  it('propone el nivel que sigue y, al final, los que quedaron atrás', () => {
+    const p = completeStage(completeStage(emptySubjectProgress(), 'add-small', false), 'sub-borrow', true)
+    expect(nextStage(p, island, first)?.id).toBe('make-ten')
+    expect(nextStage(p, island, island.levels.at(-1)!)?.id).toBe('make-ten')
   })
 
   it('todos los niveles se pueden abrir completando los anteriores', () => {

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { useAutoSpeak } from '../app/useSpeak'
 import { pickConcept } from '../core/mission/concepts'
-import { completeStage, isCompleted, isUnlocked } from '../core/mission/progress'
+import { completeStage, isCompleted, isUnlocked, nextStage } from '../core/mission/progress'
 import { emptySubjectProgress } from '../core/profile/factory'
 import { getSubject } from '../core/subjects/registry'
 import type { Island, StageDefinition, SubjectModule } from '../core/subjects/types'
@@ -33,7 +33,7 @@ function TestSession({ subject, island, stage }: { subject: SubjectModule; islan
   const back = `/materia/${subject.id}`
   const SkipExercise = subject.SkipExercise!
   const done = index >= exercises
-  const next = island.levels.find((l) => l.order > stage.order && l.available && !isCompleted(progress, l.id))
+  const next = nextStage(progress, island, stage)
   // Si el nivel estaba cerrado, se sigue por el primero abierto sin completar.
   const practiceAt = isUnlocked(progress, island, stage) ? stage : (island.levels.find((l) => isUnlocked(progress, island, l) && !isCompleted(progress, l.id)) ?? stage)
 

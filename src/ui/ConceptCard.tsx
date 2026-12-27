@@ -80,7 +80,7 @@ export function ConceptCard({ question, mode, onAnswered, onNext }: Props) {
       turn.current++
       onAnswered(correct)
     } else if (correct) void resolve(true, phrase('great', { name: current?.displayName }))
-    else void resolve(false, phrase('almost'))
+    else void resolve(false, 'Pensemos juntas.')
   }
 
   const solved = state !== 'asking'

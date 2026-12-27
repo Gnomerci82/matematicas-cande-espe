@@ -37,6 +37,12 @@ export function isUnlocked(progress: SubjectProgress | undefined, island: Island
   )
 }
 
+/** El próximo nivel sin completar: primero los que siguen y, si no hay, los que quedaron atrás. */
+export function nextStage(progress: SubjectProgress | undefined, island: Island, stage: StageDefinition) {
+  const pending = island.levels.filter((l) => l.id !== stage.id && l.available && !isCompleted(progress, l.id))
+  return pending.find((l) => l.order > stage.order) ?? pending[0]
+}
+
 export function completeStage(p: SubjectProgress, stageId: string, skipped: boolean): SubjectProgress {
   if (isCompleted(p, stageId)) return p
   return {
