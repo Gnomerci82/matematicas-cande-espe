@@ -41,7 +41,33 @@ export interface Island {
 
 export interface ActivityProps {
   stage: StageDefinition
-  onExit: () => void
+  /** Resolver juntas el primer ejercicio (al entrar al nivel). */
+  guideFirst: boolean
+  /**
+   * Se llama al pasar al ejercicio siguiente. Si devuelve true, la misión sigue
+   * con otra pantalla (pregunta conceptual o llegada) y la actividad no genera otro.
+   */
+  onAdvance(assisted: boolean): boolean
+}
+
+/** Pregunta de comprensión que se responde tocando una opción. */
+export interface ConceptQuestion {
+  id: string
+  question: string
+  options: { id: string; label: string }[]
+  correctOptionId: string
+  /** Por qué es así. Se dice al acertar y también al explicar. */
+  why: string
+  /** Dibujo que acompaña. Con `solved` puede mostrar la respuesta. */
+  Visual?: ComponentType<{ solved: boolean }>
+}
+
+/** Un ejercicio de la prueba "¡Ya sé esto!": sin pistas; avisa si estuvo bien. */
+export interface SkipExerciseProps {
+  stageId: string
+  /** 0, 1, 2... Sube la dificultad. */
+  index: number
+  onAnswer(correct: boolean): void
 }
 
 /** Explicación paso a paso que se muestra antes de practicar un nivel. */
@@ -60,6 +86,8 @@ export interface SubjectModule {
   islands: Island[]
   activities?: Record<string, ComponentType<ActivityProps>>
   lessons?: Record<string, LessonDefinition>
+  concepts?: Record<string, ConceptQuestion[]>
+  SkipExercise?: ComponentType<SkipExerciseProps>
 }
 
 export const DEFAULT_MISSION: MissionRules = { requiredIndependent: 5, requiredConceptual: 1 }

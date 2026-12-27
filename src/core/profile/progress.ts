@@ -1,13 +1,16 @@
+import { applyAttempt } from '../mission/progress'
+import type { StageDefinition, SubjectId } from '../subjects/types'
 import { emptySubjectProgress } from './factory'
 import type { AttemptRecord, ChildProfile } from './types'
-import type { SubjectId } from '../subjects/types'
 
 const HISTORY_LIMIT = 300
 
-/** Registra un intento. Solo los aciertos sin ayuda suman caparazones. */
-export function recordAttempt(profile: ChildProfile, subjectId: SubjectId, attempt: Omit<AttemptRecord, 'at'>): ChildProfile {
-  const prev = profile.progress[subjectId] ?? emptySubjectProgress()
-  const history = [...prev.history, { ...attempt, at: new Date().toISOString() }].slice(-HISTORY_LIMIT)
+/** Registra un intento y avanza la misión del nivel. Solo los aciertos sin ayuda suman caparazones. */
+export function recordAttempt(profile: ChildProfile, subjectId: SubjectId, stage: StageDefinition, attempt: Omit<AttemptRecord, 'at'>): ChildProfile {
+  const at = new Date().toISOString()
+  // La misión se calcula antes de sumar el intento al historial, para no contarlo dos veces.
+  const prev = applyAttempt(profile.progress[subjectId] ?? emptySubjectProgress(), stage, attempt, at)
+  const history = [...prev.history, { ...attempt, at }].slice(-HISTORY_LIMIT)
   return {
     ...profile,
     shells: profile.shells + (attempt.outcome === 'independent-correct' ? 1 : 0),

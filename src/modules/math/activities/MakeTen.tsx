@@ -10,11 +10,12 @@ import { generateMakeTen, generateMakeTenIsomorph, type MakeTenExercise } from '
 import { Cube } from '../manipulatives/Blocks'
 import { NUMBER_WORDS, newSeed, useActivityKit, wait } from './useActivityKit'
 
-export function MakeTen(_props: ActivityProps) {
-  const kit = useActivityKit()
+export function MakeTen({ stage, onAdvance }: ActivityProps) {
+  const kit = useActivityKit(stage)
   const [ex, setEx] = useState<MakeTenExercise>(() => generateMakeTen(newSeed(), { age: kit.age }))
   const [intro, setIntro] = useState<string | null>(null)
   const next = (assisted: boolean) => {
+    if (onAdvance(assisted)) return
     if (assisted) {
       setEx(generateMakeTenIsomorph(ex, newSeed(), { age: kit.age }))
       setIntro('¡Lo resolvimos juntas! Ahora probá una parecida vos sola.')
@@ -90,6 +91,7 @@ function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro:
     setTyped('')
     const m = mistakes + 1
     setMistakes(m)
+    setAssisted(true)
     if (m >= 2) return demonstrate()
     const hint = `${phrase('almost')} Contá los lugares vacíos: ¿cuántos hay?`
     setMessage(hint)

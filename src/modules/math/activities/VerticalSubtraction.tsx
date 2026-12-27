@@ -13,7 +13,6 @@ import {
   PLACE_LABEL,
   PLACE_NAME,
   PLACES,
-  tierFromIndependent,
   type Place,
   type VerticalSubtractionExercise,
 } from '../engine'
@@ -38,18 +37,19 @@ function initialBlocks(ex: VerticalSubtractionExercise): BlockState[] {
   return ex.columns.flatMap((c) => Array.from({ length: c.digits[0] }, (_, i) => ({ id: `${ex.id}-${c.place}-${i}`, tray: c.place, shape: c.place, owner: 0 as Owner })))
 }
 
-export function VerticalSubtraction({ stage }: ActivityProps) {
-  const kit = useActivityKit()
-  const [ex, setEx] = useState<VerticalSubtractionExercise>(() => generateSubtraction(newSeed(), { age: kit.age }, tierFromIndependent(kit.independentCount(stage.id))))
-  const [intro, setIntro] = useState<string | null>('¡Hagamos la primera juntas! Te voy diciendo cada paso.')
-  const [guided, setGuided] = useState(true)
+export function VerticalSubtraction({ stage, guideFirst, onAdvance }: ActivityProps) {
+  const kit = useActivityKit(stage)
+  const [ex, setEx] = useState<VerticalSubtractionExercise>(() => generateSubtraction(newSeed(), { age: kit.age }, kit.tier))
+  const [intro, setIntro] = useState<string | null>(guideFirst ? '¡Hagamos la primera juntas! Te voy diciendo cada paso.' : null)
+  const [guided, setGuided] = useState(guideFirst)
   const next = (assisted: boolean) => {
+    if (onAdvance(assisted)) return
     setGuided(false)
     if (assisted) {
-      setEx(generateSubtractionIsomorph(ex, newSeed(), { age: kit.age }))
+      setEx(kit.easier ? generateSubtraction(newSeed(), { age: kit.age }, 0) : generateSubtractionIsomorph(ex, newSeed(), { age: kit.age }))
       setIntro('¡Lo resolvimos juntas! Ahora probá una parecida vos sola.')
     } else {
-      setEx(generateSubtraction(newSeed(), { age: kit.age }, tierFromIndependent(kit.independentCount(stage.id) + 1)))
+      setEx(generateSubtraction(newSeed(), { age: kit.age }, kit.tier))
       setIntro(null)
     }
   }
@@ -202,6 +202,7 @@ function SubtractionBoard({
     setTyped('')
     const m = mistakes + 1
     setMistakes(m)
+    setAssisted(true)
     if (m >= 2) return demonstrate()
     const hint =
       res.error === 'subtracted-smaller-from-larger'

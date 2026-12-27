@@ -67,6 +67,7 @@ export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, de
     setTyped('')
     const m = mistakes + 1
     setMistakes(m)
+    setAssisted(true)
     if (m >= 2) return help()
     const h = `${phrase('almost')} ${hint}`
     setMessage(h)

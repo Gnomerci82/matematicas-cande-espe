@@ -4,8 +4,10 @@ import { MakeTen } from './activities/MakeTen'
 import { PlaceValue } from './activities/PlaceValue'
 import { VerticalAddition } from './activities/VerticalAddition'
 import { VerticalSubtraction } from './activities/VerticalSubtraction'
+import { mathConcepts } from './concepts'
 import { mathIslands } from './islands'
 import { mathLessons } from './lessons'
+import { MathSkipExercise } from './skipTest'
 
 export const mathModule: SubjectModule = {
   id: 'math',
@@ -15,6 +17,8 @@ export const mathModule: SubjectModule = {
   status: 'active',
   islands: mathIslands,
   lessons: mathLessons,
+  concepts: mathConcepts,
+  SkipExercise: MathSkipExercise,
   activities: {
     'add-small': AddSmall,
     'make-ten': MakeTen,

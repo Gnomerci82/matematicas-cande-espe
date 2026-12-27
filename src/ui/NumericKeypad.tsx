@@ -6,18 +6,20 @@ interface Props {
   onSubmit(): void
   maxLength?: number
   disabled?: boolean
+  /** Cada tecla es una casilla: un 0 al principio no se reemplaza. */
+  keepLeadingZero?: boolean
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'borrar', '0', 'listo'] as const
 
 /** Teclado propio: no abre el teclado del sistema. Botones de 72 px. */
-export function NumericKeypad({ value, onChange, onSubmit, maxLength = 4, disabled }: Props) {
+export function NumericKeypad({ value, onChange, onSubmit, maxLength = 4, disabled, keepLeadingZero }: Props) {
   const press = (k: (typeof KEYS)[number]) => {
     if (disabled) return
     if (k === 'borrar') onChange(value.slice(0, -1))
     else if (k === 'listo') {
       if (value.length > 0) onSubmit()
-    } else if (value.length < maxLength) onChange(value === '0' ? k : value + k)
+    } else if (value.length < maxLength) onChange(value === '0' && !keepLeadingZero ? k : value + k)
   }
   return (
     <div className="grid grid-cols-3 gap-3" role="group" aria-label="Teclado numérico">

@@ -1,22 +1,22 @@
 import { LayoutGroup, motion } from 'framer-motion'
 import { useState } from 'react'
 import type { ActivityProps } from '../../../core/subjects/types'
-import { generateAddSmall, tierFromIndependent, type AddSmallExercise } from '../engine'
+import { generateAddSmall, type AddSmallExercise } from '../engine'
 import { Cube } from '../manipulatives/Blocks'
 import { SimpleShell } from './SimpleShell'
 import { NUMBER_WORDS, newSeed, useActivityKit, wait } from './useActivityKit'
 
-export function AddSmall({ stage }: ActivityProps) {
-  const kit = useActivityKit()
-  const tier = (extra = 0) => tierFromIndependent(kit.independentCount(stage.id) + extra)
-  const [ex, setEx] = useState<AddSmallExercise>(() => generateAddSmall(newSeed(), { age: kit.age }, tier()))
+export function AddSmall({ stage, onAdvance }: ActivityProps) {
+  const kit = useActivityKit(stage)
+  const [ex, setEx] = useState<AddSmallExercise>(() => generateAddSmall(newSeed(), { age: kit.age }, kit.tier))
   const [intro, setIntro] = useState<string | null>(null)
   const next = (assisted: boolean) => {
+    if (onAdvance(assisted)) return
     if (assisted) {
-      setEx({ ...generateAddSmall(newSeed(), { age: kit.age }, tier(), [ex.a, ex.b]), isomorphOf: ex.id })
+      setEx({ ...generateAddSmall(newSeed(), { age: kit.age }, kit.tier, [ex.a, ex.b]), isomorphOf: ex.id })
       setIntro('¡Lo resolvimos juntas! Ahora probá una parecida vos sola.')
     } else {
-      setEx(generateAddSmall(newSeed(), { age: kit.age }, tier(1), [ex.a, ex.b]))
+      setEx(generateAddSmall(newSeed(), { age: kit.age }, kit.tier, [ex.a, ex.b]))
       setIntro(null)
     }
   }

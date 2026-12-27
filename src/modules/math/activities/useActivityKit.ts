@@ -2,15 +2,18 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useProfiles } from '../../../app/profiles'
 import { useServices } from '../../../app/services'
 import { useSpeak } from '../../../app/useSpeak'
+import { missionOf, needsEasier } from '../../../core/mission/progress'
 import { recordAttempt } from '../../../core/profile/progress'
 import type { AttemptRecord } from '../../../core/profile/types'
+import type { StageDefinition } from '../../../core/subjects/types'
+import { tierFromIndependent } from '../engine'
 
 export const NUMBER_WORDS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte']
 
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Herramientas comunes de una actividad: voz que se corta al salir, guardado de intentos, semillas. */
-export function useActivityKit() {
+export function useActivityKit(stage: StageDefinition) {
   const { speak } = useSpeak()
   const { voice } = useServices()
   const { current, save } = useProfiles()
@@ -30,17 +33,18 @@ export function useActivityKit() {
 
   const record = useCallback(
     async (a: Omit<AttemptRecord, 'at'>) => {
-      if (current) await save(recordAttempt(current, 'math', a))
+      if (current) await save(recordAttempt(current, 'math', stage, a))
     },
-    [current, save],
+    [current, save, stage],
   )
 
-  const independentCount = useCallback(
-    (stageId: string) => current?.progress.math?.history.filter((h) => h.stageId === stageId && h.outcome === 'independent-correct').length ?? 0,
-    [current],
-  )
+  /** Tras varias ayudas seguidas conviene volver a números más chicos. */
+  const easier = needsEasier(missionOf(current?.progress.math, stage))
+  const tier = easier
+    ? 0
+    : tierFromIndependent(current?.progress.math?.history.filter((h) => h.stageId === stage.id && !h.conceptual && h.outcome === 'independent-correct').length ?? 0)
 
-  return { say, record, alive, independentCount, age: current?.age ?? 7, name: current?.displayName ?? '', autoAdvanceMs: current?.preferences.autoAdvanceMs ?? 3500 }
+  return { say, record, alive, tier, easier, age: current?.age ?? 7, name: current?.displayName ?? '', autoAdvanceMs: current?.preferences.autoAdvanceMs ?? 3500 }
 }
 
 export const newSeed = () => Math.floor(Math.random() * 1e9)
