@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pickConcept } from '../src/core/mission/concepts'
 import { goalMet, initialMission, missionReducer, nextKind } from '../src/core/mission/missionReducer'
-import { completeStage, isCompleted, isUnlocked, missionOf, needsEasier, nextStage } from '../src/core/mission/progress'
+import { completeStage, currentIslandIndex, firstOpenStage, isCompleted, isUnlocked, missionOf, needsEasier, nextStage } from '../src/core/mission/progress'
 import type { MissionEvent, MissionState } from '../src/core/mission/types'
 import { createProfile, emptySubjectProgress } from '../src/core/profile/factory'
 import { recordAttempt } from '../src/core/profile/progress'
@@ -83,6 +83,9 @@ describe('nextKind', () => {
     expect(nextKind(in_('presenting', { independentCorrect: 3 }), rules)).toBe('conceptual')
     expect(nextKind(in_('presenting', { independentCorrect: 4, conceptualCorrect: 1 }), rules)).toBe('exercise')
   })
+  it('después de un ejercicio con ayuda va uno parecido antes que la conceptual', () => {
+    expect(nextKind(in_('verifying-isomorph', { independentCorrect: 3, pendingIsomorph: true }), rules)).toBe('exercise')
+  })
   it('después de una conceptual con ayuda va un ejercicio común, salvo que solo falte ella', () => {
     expect(nextKind(in_('presenting', { independentCorrect: 3, conceptualRest: true }), rules)).toBe('exercise')
     expect(nextKind(in_('presenting', { independentCorrect: 4, conceptualRest: true }), rules)).toBe('conceptual')
@@ -140,21 +143,39 @@ describe('progreso de la misión', () => {
 
   it('propone el nivel que sigue y, al final, los que quedaron atrás', () => {
     const p = completeStage(completeStage(emptySubjectProgress(), 'add-small', false), 'sub-borrow', true)
-    expect(nextStage(p, island, first)?.id).toBe('make-ten')
-    expect(nextStage(p, island, island.levels.at(-1)!)?.id).toBe('make-ten')
+    expect(nextStage(p, mathIslands, island, first)?.id).toBe('make-ten')
+    expect(nextStage(p, mathIslands, island, island.levels.at(-1)!)?.id).toBe('make-ten')
   })
 
   it('todos los niveles se pueden abrir completando los anteriores', () => {
     let p = emptySubjectProgress()
-    for (const l of island.levels) {
-      expect(isUnlocked(p, island, l), l.id).toBe(true)
-      p = completeStage(p, l.id, false)
-    }
+    for (const isl of mathIslands)
+      for (const l of isl.levels) {
+        expect(isUnlocked(p, isl, l), l.id).toBe(true)
+        p = completeStage(p, l.id, false)
+      }
+  })
+
+  it('con la Isla 1 completa sigue en la Isla 2', () => {
+    const [one, two] = mathIslands
+    const p = one.levels.reduce((acc, l) => completeStage(acc, l.id, false), emptySubjectProgress())
+    expect(nextStage(p, mathIslands, one, one.levels.at(-1)!)?.id).toBe('fair-share')
+    expect(isUnlocked(p, two, two.levels[0])).toBe(true)
+    const last = { ...attempt('independent-correct', false, 'sub-borrow'), at }
+    expect(currentIslandIndex({ ...p, history: [last] }, mathIslands)).toBe(1)
+  })
+
+  it('el mapa abre en la isla donde jugó y manda a practicar al primer nivel abierto', () => {
+    expect(currentIslandIndex(undefined, mathIslands)).toBe(0)
+    expect(firstOpenStage(emptySubjectProgress(), mathIslands)?.id).toBe('add-small')
+    const skipped = completeStage(emptySubjectProgress(), 'fair-share', true)
+    const played = { ...skipped, history: [{ ...attempt('assisted', false, 'equal-groups'), at }] }
+    expect(currentIslandIndex(played, mathIslands)).toBe(1)
   })
 })
 
 describe('contenido de cada nivel', () => {
-  const levels = island.levels.map((l) => l.id)
+  const levels = mathIslands.flatMap((i) => i.levels.map((l) => l.id))
 
   it.each(levels)('%s tiene al menos 3 preguntas con una opción correcta', (id) => {
     const bank = mathConcepts[id]

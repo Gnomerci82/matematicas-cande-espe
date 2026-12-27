@@ -53,6 +53,16 @@ export function shapePhrase(text: string, baseRate: number, rand: Random = Math.
   return { text: t, rate: clamp(rate, 0.5, 1.3), pitch: clamp(pitch, 0.8, 1.4) }
 }
 
+/** Los signos de las cuentas se dicen con palabras: algunas voces los saltean o leen "equis". */
+export function sayable(text: string): string {
+  return text
+    .replace(/ × /g, ' por ')
+    .replace(/ ÷ /g, ' dividido ')
+    .replace(/ − /g, ' menos ')
+    .replace(/ \+ /g, ' más ')
+    .replace(/ = /g, ' es igual a ')
+}
+
 export function shapeSpeech(text: string, baseRate: number, rand: Random = Math.random): Phrase[] {
-  return splitPhrases(text).map((p) => shapePhrase(p, baseRate, rand))
+  return splitPhrases(sayable(text)).map((p) => shapePhrase(p, baseRate, rand))
 }

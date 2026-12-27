@@ -73,7 +73,29 @@ export interface VerticalSubtractionExercise extends ExerciseBase {
   columns: SubColumnPlan[]
 }
 
-export type MathExercise = VerticalSubtractionExercise | VerticalAdditionExercise | MakeTenExercise | AddSmallExercise | PlaceValueExercise
+export type Thing = 'manzana' | 'naranja' | 'frutilla' | 'estrella'
+
+export interface FairShareExercise extends ExerciseBase {
+  kind: 'fair-share'
+  thing: Thing
+  total: number
+  baskets: number
+  /** Cuántas quedan en cada canasta. */
+  answer: number
+  remainder: number
+  /** Después de contar una canasta, preguntar también cuántas sobraron. */
+  asksRemainder: boolean
+}
+
+export interface EqualGroupsExercise extends ExerciseBase {
+  kind: 'equal-groups'
+  thing: Thing
+  groups: number
+  size: number
+  answer: number
+}
+
+export type MathExercise = FairShareExercise | EqualGroupsExercise | VerticalSubtractionExercise | VerticalAdditionExercise | MakeTenExercise | AddSmallExercise | PlaceValueExercise
 
 export interface Difficulty {
   /** Edad de la niña, para ajustar tamaños de números. */

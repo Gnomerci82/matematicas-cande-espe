@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type { ConceptQuestion } from '../../core/subjects/types'
+import type { Thing as ThingName } from './engine/types'
 import { Cube, Rod, type Owner } from './manipulatives/Blocks'
+import { Basket, Plate, Thing } from './manipulatives/Things'
 
 function Tray({ children }: { children: ReactNode }) {
   return <div className="flex min-h-28 items-center justify-center gap-6 rounded-3xl bg-[#fbf3e0] px-8 py-4">{children}</div>
@@ -67,6 +69,44 @@ function Column({ a, b, op, carry }: { a: string; b: string; op: '+' | '−'; ca
       <span className="text-[#5f9ba8]">{b.length > 1 ? b[0] : ''}</span>
       <span className="text-[#5f9ba8]">{b.at(-1)}</span>
       <span className="col-span-2 col-start-2 mt-1 h-1 rounded bg-ink" />
+    </div>
+  )
+}
+
+/** Canastas con objetos y, si hay, los que quedaron afuera. */
+function Baskets({ counts, left = 0, kind = 'manzana' }: { counts: number[]; left?: number; kind?: ThingName }) {
+  return (
+    <div className="flex items-center gap-5">
+      {left > 0 && (
+        <div className="flex gap-1 rounded-3xl bg-[#fff3e6] p-3">
+          {Array.from({ length: left }, (_, i) => (
+            <Thing key={i} kind={kind} size={42} />
+          ))}
+        </div>
+      )}
+      {counts.map((n, i) => (
+        <div key={i} className="w-[170px]">
+          <Basket minHeight={118}>
+            {Array.from({ length: n }, (_, k) => (
+              <Thing key={k} kind={kind} size={34} />
+            ))}
+          </Basket>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Plates({ groups, size, kind = 'frutilla' }: { groups: number; size: number; kind?: ThingName }) {
+  return (
+    <div className="flex gap-3">
+      {Array.from({ length: groups }, (_, i) => (
+        <Plate key={i} size={124}>
+          {Array.from({ length: size }, (_, k) => (
+            <Thing key={k} kind={kind} size={34} />
+          ))}
+        </Plate>
+      ))}
     </div>
   )
 }
@@ -285,6 +325,77 @@ export const mathConcepts: Record<string, ConceptQuestion[]> = {
       '¿En cuál de estas restas tenemos que pedir prestado?',
       ['32 − 5', '38 − 5', '47 − 3'],
       'En el 32 hay 2 cubitos y tenemos que quitar 5: no alcanzan. En las otras sí alcanzan.',
+    ),
+  ],
+  'fair-share': [
+    q(
+      'share-same-amount',
+      'Si repartimos 12 manzanas en 3 canastas, ¿todas tienen que tener la misma cantidad?',
+      ['Sí, todas lo mismo', 'No, una tiene más', 'No, una queda vacía'],
+      'Repartir en partes iguales es darles a todas lo mismo. Acá son 4 en cada canasta.',
+      ({ solved }) => <Baskets counts={solved ? [4, 4, 4] : [0, 0, 0]} />,
+    ),
+    q(
+      'share-more-baskets',
+      'Repartimos 12 manzanas en 2 canastas. Si después usamos 3 canastas, ¿cuántas hay en cada una?',
+      ['Menos que antes', 'Más que antes', 'Las mismas'],
+      'Con más canastas, a cada una le toca menos. En 2 canastas van 6, y en 3 canastas van 4.',
+      ({ solved }) => <Baskets counts={solved ? [4, 4, 4] : [6, 6]} />,
+    ),
+    q(
+      'share-leftover-why',
+      'Repartimos 7 manzanas en 3 canastas y sobró 1. ¿Por qué la dejamos afuera?',
+      ['Porque una canasta tendría más', 'Porque no entra', 'Porque nos olvidamos'],
+      'Si la ponemos, una canasta tiene 3 y las otras 2. Ya no sería lo mismo para todas.',
+      () => <Baskets counts={[2, 2, 2]} left={1} />,
+    ),
+    q(
+      'share-which-is-fair',
+      'Repartimos 9 manzanas. ¿En cuál reparto todas tienen lo mismo?',
+      ['3, 3 y 3', '4, 3 y 2', '5, 2 y 2'],
+      'En 3, 3 y 3 todas las canastas tienen la misma cantidad.',
+      ({ solved }) => <Baskets counts={solved ? [3, 3, 3] : [0, 0, 0]} />,
+    ),
+  ],
+  'equal-groups': [
+    q(
+      'times-meaning',
+      '¿Qué quiere decir 3 × 4?',
+      ['3 grupos de 4', '3 más 4', 'El número 34'],
+      'El 3 dice cuántos grupos hay y el 4 cuántas hay en cada uno: 4 más 4 más 4.',
+      ({ solved }) => (solved ? <Plates groups={3} size={4} /> : <Tray><Sign>3 × 4</Sign></Tray>),
+    ),
+    q(
+      'one-more-group',
+      '3 platos de 4 son 12. Si agregamos otro plato de 4, ¿cuántas hay?',
+      ['16', '13', '12'],
+      'Agregamos un grupo entero de 4: 12 más 4 son 16.',
+      ({ solved }) => <Plates groups={solved ? 4 : 3} size={4} />,
+    ),
+    q(
+      'when-to-multiply',
+      'Un plato tiene 2 frutillas, otro tiene 5 y otro tiene 1. ¿Son grupos iguales?',
+      ['No, tienen distinta cantidad', 'Sí, son 3 platos', 'Sí, todos tienen frutillas'],
+      'Para ser grupos iguales, todos los platos tienen que tener la misma cantidad.',
+      () => (
+        <div className="flex gap-3">
+          {[2, 5, 1].map((n) => (
+            <Plates key={n} groups={1} size={n} />
+          ))}
+        </div>
+      ),
+    ),
+    q(
+      'swap-groups',
+      '2 platos de 3 y 3 platos de 2. ¿Dónde hay más frutillas?',
+      ['Hay lo mismo', 'En 2 platos de 3', 'En 3 platos de 2'],
+      '3 más 3 son 6, y 2 más 2 más 2 también son 6.',
+      () => (
+        <div className="flex items-center gap-10">
+          <Plates groups={2} size={3} />
+          <Plates groups={3} size={2} />
+        </div>
+      ),
     ),
   ],
 }

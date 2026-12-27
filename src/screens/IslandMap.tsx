@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { useAutoSpeak, useSpeak } from '../app/useSpeak'
 import { getSubject } from '../core/subjects/registry'
-import { isCompleted, isUnlocked, missionOf } from '../core/mission/progress'
+import { currentIslandIndex, isCompleted, isUnlocked, missionOf } from '../core/mission/progress'
 import type { Island } from '../core/subjects/types'
 import { StageIcon, Stars } from '../ui/scenery/Icons'
 import { PALETTES } from '../ui/scenery/palettes'
@@ -140,7 +140,13 @@ export function IslandMap() {
   const navigate = useNavigate()
   const { current } = useProfiles()
   const { speak } = useSpeak()
-  const [islandIdx, setIslandIdx] = useState(0)
+  const [params] = useSearchParams()
+  /** Al volver de un nivel se ve su isla; si no, donde jugó por última vez. */
+  const [islandIdx, setIslandIdx] = useState(() => {
+    const fromLevel = subject?.islands.findIndex((i) => String(i.order) === params.get('isla')) ?? -1
+    if (fromLevel >= 0) return fromLevel
+    return subject?.islands.length ? currentIslandIndex(current?.progress[subject.id], subject.islands) : 0
+  })
   const [selected, setSelected] = useState<Station | null>(null)
   useAutoSpeak(subject ? 'Seguí el camino. Tocá una parada para empezar.' : undefined)
 

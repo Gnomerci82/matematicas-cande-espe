@@ -1,5 +1,7 @@
 import type { SubjectModule } from '../../core/subjects/types'
 import { AddSmall } from './activities/AddSmall'
+import { EqualGroups } from './activities/EqualGroups'
+import { FairShare } from './activities/FairShare'
 import { MakeTen } from './activities/MakeTen'
 import { PlaceValue } from './activities/PlaceValue'
 import { VerticalAddition } from './activities/VerticalAddition'
@@ -26,5 +28,7 @@ export const mathModule: SubjectModule = {
     'add-vertical-no-carry': VerticalAddition,
     'add-vertical-carry': VerticalAddition,
     'sub-borrow': VerticalSubtraction,
+    'fair-share': FairShare,
+    'equal-groups': EqualGroups,
   },
 }

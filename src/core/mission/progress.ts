@@ -37,10 +37,27 @@ export function isUnlocked(progress: SubjectProgress | undefined, island: Island
   )
 }
 
-/** El próximo nivel sin completar: primero los que siguen y, si no hay, los que quedaron atrás. */
-export function nextStage(progress: SubjectProgress | undefined, island: Island, stage: StageDefinition) {
-  const pending = island.levels.filter((l) => l.id !== stage.id && l.available && !isCompleted(progress, l.id))
-  return pending.find((l) => l.order > stage.order) ?? pending[0]
+/**
+ * El próximo nivel sin completar: primero los que siguen en la isla, después los que
+ * quedaron atrás y, con la isla completa, el primero pendiente de las otras islas.
+ */
+export function nextStage(progress: SubjectProgress | undefined, islands: Island[], island: Island, stage: StageDefinition) {
+  const pendingIn = (i: Island) => i.levels.filter((l) => l.id !== stage.id && l.available && !isCompleted(progress, l.id))
+  const here = pendingIn(island)
+  return here.find((l) => l.order > stage.order) ?? here[0] ?? islands.filter((i) => i.order > island.order).flatMap(pendingIn)[0] ?? islands.flatMap(pendingIn)[0]
+}
+
+/** El primer nivel abierto y sin completar, en orden de islas. */
+export function firstOpenStage(progress: SubjectProgress | undefined, islands: Island[]) {
+  return islands.flatMap((i) => i.levels.filter((l) => isUnlocked(progress, i, l) && !isCompleted(progress, l.id)))[0]
+}
+
+/** La isla donde jugó por última vez; si ya la completó, la que sigue. */
+export function currentIslandIndex(progress: SubjectProgress | undefined, islands: Island[]) {
+  const last = progress?.history.at(-1)?.stageId
+  const idx = Math.max(0, islands.findIndex((i) => i.levels.some((l) => l.id === last)))
+  const finished = islands[idx].levels.every((l) => !l.available || isCompleted(progress, l.id))
+  return finished && idx + 1 < islands.length ? idx + 1 : idx
 }
 
 export function completeStage(p: SubjectProgress, stageId: string, skipped: boolean): SubjectProgress {
