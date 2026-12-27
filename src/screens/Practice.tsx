@@ -1,3 +1,4 @@
+import { phrase } from '../services/voice/phrases'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { useProfiles } from '../app/profiles'
@@ -102,12 +103,13 @@ export function Practice() {
     if (Number(answer) === exercise.total) {
       setPhase('celebrating')
       setMessage(`¡Muy bien, ${current?.displayName ?? ''}!`)
-      void speak(`¡Muy bien! Hay ${exercise.total}.`)
+      void speak(`${phrase('yes')} Hay ${exercise.total}.`)
       if (current) await save({ ...current, shells: current.shells + 1 })
     } else {
       setPhase('helping')
-      setMessage('Casi. Contemos juntas, una por una.')
-      await speak('Casi. Contemos juntas, una por una.')
+      const h = `${phrase('almost')} Contemos juntas, una por una.`
+      setMessage(h)
+      await speak(h)
       await countTogether()
     }
   }

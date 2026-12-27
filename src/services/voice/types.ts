@@ -18,4 +18,8 @@ export interface IVoiceService {
   onVoicesChanged(cb: () => void): () => void
   speak(text: SpokenText | string, opts?: SpeakOptions): Promise<void>
   stop(): void
+  /** Volumen general de la app, de 0 (silencio) a 1. Se guarda en la tablet. */
+  readonly volume: number
+  setVolume(v: number): void
+  onVolumeChanged(cb: (v: number) => void): () => void
 }

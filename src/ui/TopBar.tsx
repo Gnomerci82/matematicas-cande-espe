@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { Avatar } from './Avatar'
+import { VolumeButton } from './VolumeButton'
 
 export function TopBar({ title, back, right }: { title: string; back?: string; right?: ReactNode }) {
   const navigate = useNavigate()
@@ -19,6 +20,7 @@ export function TopBar({ title, back, right }: { title: string; back?: string; r
       )}
       <h1 className="flex-1 text-4xl font-black tracking-tight text-ink">{title}</h1>
       {right}
+      <VolumeButton />
       {current && (
         <div className="card-paper flex items-center gap-2 !rounded-full py-1 pl-1 pr-4">
           <Avatar config={current.avatar} size={52} />

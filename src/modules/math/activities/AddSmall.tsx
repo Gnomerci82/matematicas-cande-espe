@@ -61,8 +61,8 @@ function Board({ ex, intro, kit, onNext }: { ex: AddSmallExercise; intro: string
       intro={intro}
       kit={kit}
       extraSpeech="Podés tocar Juntar para unirlos."
-      hint="Casi. Juntá los grupos y contá todos, uno por uno."
-      successText={`¡Sí! ${ex.a} más ${ex.b} es ${ex.answer}.`}
+      hint="Juntá los grupos y contá todos, uno por uno."
+      successText={`${ex.a} más ${ex.b} es ${ex.answer}.`}
       demonstrate={demonstrate}
       onNext={onNext}
     >

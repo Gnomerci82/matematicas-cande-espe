@@ -5,6 +5,7 @@ import { AutoAdvanceBar } from '../../../ui/AutoAdvanceBar'
 import { Celebration } from '../../../ui/Celebration'
 import { AnswerDisplay, NumericKeypad } from '../../../ui/NumericKeypad'
 import { SpeakButton } from '../../../ui/SpeakButton'
+import { phrase } from '../../../services/voice/phrases'
 import { generateMakeTen, generateMakeTenIsomorph, type MakeTenExercise } from '../engine'
 import { Cube } from '../manipulatives/Blocks'
 import { NUMBER_WORDS, newSeed, useActivityKit, wait } from './useActivityKit'
@@ -33,6 +34,7 @@ function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro:
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(ex.prompt.text)
+  const [cheer, setCheer] = useState('')
 
   useEffect(() => {
     void (async () => {
@@ -57,7 +59,9 @@ function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro:
   const finish = async (wasAssisted: boolean) => {
     setDone(true)
     void kit.record({ exerciseId: ex.id, stageId: ex.stageId, skillId: ex.skillId, conceptual: false, outcome: wasAssisted ? 'assisted' : 'independent-correct', hintsUsed: wasAssisted ? 1 : 0 })
-    await kit.say(`¡Sí! ${ex.given} y ${ex.answer} forman 10.`)
+    const c = wasAssisted ? phrase('together') : phrase('great', { name: kit.name })
+    setCheer(c)
+    await kit.say(`${c} ${ex.given} y ${ex.answer} forman 10.`)
   }
 
   const demonstrate = async () => {
@@ -87,7 +91,7 @@ function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro:
     const m = mistakes + 1
     setMistakes(m)
     if (m >= 2) return demonstrate()
-    const hint = 'Casi. Contá los lugares vacíos: ¿cuántos hay?'
+    const hint = `${phrase('almost')} Contá los lugares vacíos: ¿cuántos hay?`
     setMessage(hint)
     await kit.say(hint)
   }
@@ -124,7 +128,7 @@ function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro:
         <div className="flex min-h-24 flex-col items-center justify-center gap-3">
           {done ? (
             <>
-              <Celebration message={assisted ? '¡Lo resolvimos juntas!' : `¡Muy bien, ${kit.name}!`} />
+              <Celebration message={cheer} />
               <div className="w-full max-w-2xl">
                 <AutoAdvanceBar durationMs={kit.autoAdvanceMs} onAdvance={() => onNext(assisted)} />
               </div>
