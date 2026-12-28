@@ -497,7 +497,7 @@ export const mathLessons: Record<string, Lesson> = {
       'Empezamos por las unidades: hay 2 cubitos y tenemos que quitar 5. ¡No alcanzan!',
       'Entonces le pedimos prestada una decena a las decenas.',
       'La barra viaja a las unidades y se abre en 10 cubitos. Ahora hay 12. En las decenas quedan 2: tachamos el 3 y anotamos 2.',
-      'Ahora sí podemos quitar 5 cubitos: uno, dos, tres, cuatro, cinco.',
+      'Ahora sí podemos quitar 5 cubitos. Los tocamos de a uno: uno, dos, tres, cuatro, cinco.',
       'Quedaron 7 cubitos. Escribimos 7 en las unidades.',
       'En las decenas quedaron 2 barras. Escribimos 2. ¡32 menos 5 es 27!',
     ],

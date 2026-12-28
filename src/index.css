@@ -57,3 +57,27 @@ button {
   transform: translateY(4px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
 }
+
+/* Bloques que esperan un toque: se mueven apenas para invitar a tocarlos. */
+.tap-me {
+  animation: tap-me 1.4s ease-in-out infinite;
+}
+@keyframes tap-me {
+  0%, 60%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-7deg) scale(1.06); }
+  35% { transform: rotate(7deg) scale(1.06); }
+}
+
+/* Manito que muestra dónde tocar. */
+.tap-finger {
+  animation: tap-finger 1.2s ease-in-out infinite;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+@keyframes tap-finger {
+  0%, 100% { transform: translate(-40%, 14px); }
+  50% { transform: translate(-40%, -4px) scale(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-me { animation: none; }
+}

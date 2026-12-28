@@ -6,16 +6,16 @@ export interface TrackerStep {
 }
 
 /** Pasos de la cuenta a la vista: lo hecho con ✓, el actual resaltado. */
-export function StepTracker({ steps, current }: { steps: TrackerStep[]; current: number }) {
+export function StepTracker({ steps, current, compact }: { steps: TrackerStep[]; current: number; compact?: boolean }) {
   return (
-    <ol className="flex flex-wrap items-center gap-2">
+    <ol className={`flex flex-wrap items-center ${compact ? 'gap-1' : 'gap-2'}`}>
       {steps.map((s, i) => {
         const done = i < current
         const now = i === current
         return (
-          <li key={i} className="flex items-center gap-2">
+          <li key={i} className={`flex items-center ${compact ? 'gap-1' : 'gap-2'}`}>
             <span
-              className={`flex h-10 items-center gap-2 rounded-full px-4 text-lg font-extrabold ${
+              className={`flex items-center rounded-full font-extrabold ${compact ? 'h-8 gap-1 px-2 text-base' : 'h-10 gap-2 px-4 text-lg'} ${
                 done ? 'bg-[#e3f0d8] text-forest' : now ? 'bg-peach text-white shadow' : 'bg-sage/70 text-ink/50'
               }`}
             >

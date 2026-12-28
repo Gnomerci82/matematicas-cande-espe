@@ -80,7 +80,9 @@ function SubtractionBoard({
   const [message, setMessage] = useState('')
   const [counting, setCounting] = useState<{ ids: string[]; upTo: number } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [nudged, setNudged] = useState(false)
   const introDone = useRef(false)
+  const speechTurn = useRef(0)
 
   const col = ex.columns[colIdx]
   const names = col ? PLACE_NAME[col.place] : PLACE_NAME.units
@@ -93,6 +95,9 @@ function SubtractionBoard({
   const phase: Phase = colIdx >= ex.columns.length ? 'done' : busy ? 'busy' : needsBorrow ? 'borrow' : needsRemove ? 'remove' : 'enter'
   const nextPlace = PLACES[colIdx + 1]
 
+  const oneBlock = `${col?.place === 'units' ? 'un' : 'una'} ${names.block}`
+  const quitarlo = col?.place === 'units' ? 'quitarlo' : 'quitarla'
+
   const prompt = useMemo(() => {
     if (!col) return ''
     const have = present(col.place).length
@@ -101,29 +106,44 @@ function SubtractionBoard({
       return `${base} Pedí prestada una ${PLACE_NAME[nextPlace].one}: tocá una ${PLACE_NAME[nextPlace].block}.`
     }
     if (removedHere < toRemove) {
-      const left = toRemove - removedHere
-      return guided || removedHere === 0
-        ? `Ahora quitá ${toRemove} ${toRemove === 1 ? names.block : names.blocks}: tocalos uno por uno.`
-        : `Faltan quitar ${left}.`
+      const start = col.borrow ? '¡Ahora sí alcanzan!' : `Arriba hay ${have} ${have === 1 ? names.block : names.blocks}.`
+      return toRemove === 1
+        ? `${start} Tocá ${oneBlock} para ${quitarlo}.`
+        : `${start} Hay que quitar ${toRemove}. Tocá ${col.place === 'units' ? 'los' : 'las'} ${names.blocks}, de a ${col.place === 'units' ? 'uno' : 'una'}.`
     }
     if (guided) return `Quedaron ${have}. ${col.top} − ${toRemove} = ${col.result}. Escribí ${col.result} en las ${names.many}.`
     return `¿Cuántas ${names.many} quedaron?`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [colIdx, borrowed, removedHere === toRemove, removedHere === 0])
+  }, [colIdx, borrowed, removedHere >= toRemove])
 
+  // Depende también de `busy`: la consigna cambia durante la animación y hay que decirla al terminar.
   useEffect(() => {
+    const turn = ++speechTurn.current
     if (phase === 'done' || busy) return
     setMessage(prompt)
     void (async () => {
-      if (!introDone.current) {
-        introDone.current = true
-        if (intro) await kit.say(intro)
-        await kit.say(ex.prompt.speech ?? ex.prompt.text)
+      const lines = introDone.current ? [prompt] : [intro, ex.prompt.speech ?? ex.prompt.text, prompt]
+      introDone.current = true
+      for (const line of lines) {
+        // Si la nena ya siguió con otro paso, no se retoma lo anterior.
+        if (speechTurn.current !== turn) return
+        if (line) await kit.say(line)
       }
-      await kit.say(prompt)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prompt])
+  }, [prompt, busy])
+
+  // Si pasa un rato sin tocar, vuelve la manito y se repite qué hacer.
+  useEffect(() => {
+    setNudged(false)
+    if (phase !== 'remove') return
+    const t = window.setTimeout(() => {
+      setNudged(true)
+      void kit.say(`Tocá ${oneBlock} para ${quitarlo}.`)
+    }, 10000)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, colIdx, removedHere])
 
   const borrow = async () => {
     if (phase !== 'borrow') return
@@ -141,11 +161,19 @@ function SubtractionBoard({
     setBusy(false)
   }
 
-  const removeOne = (id: string) => {
+  const leftMessage = (n: number) => (n < toRemove ? `Quitaste ${n}. Todavía ${toRemove - n === 1 ? 'falta' : 'faltan'} ${toRemove - n}.` : `¡Listo! Quitaste ${n}.`)
+
+  const removeOne = async (id: string) => {
     if (phase !== 'remove') return
+    speechTurn.current++
     const n = removedHere + 1
+    const last = n === toRemove
+    // En el último esperamos a que termine de contar antes de la pregunta siguiente.
+    if (last) setBusy(true)
     setBlocks((bs) => bs.map((b) => (b.id === id ? { ...b, removed: true } : b)))
-    void kit.say(NUMBER_WORDS[n])
+    setMessage(leftMessage(n))
+    await kit.say(NUMBER_WORDS[n])
+    if (last) setBusy(false)
   }
 
   const removeAll = async () => {
@@ -155,6 +183,7 @@ function SubtractionBoard({
       if (!kit.alive.current) return
       n += 1
       setBlocks((bs) => bs.map((x) => (x.id === b.id ? { ...x, removed: true } : x)))
+      setMessage(leftMessage(n))
       await kit.say(NUMBER_WORDS[n])
     }
     setBusy(false)
@@ -223,6 +252,15 @@ function SubtractionBoard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
 
+  const firstPresent = col && phase === 'remove' ? present(col.place)[0]?.id : undefined
+  const pointAt = removedHere === 0 || nudged ? firstPresent : undefined
+  const compact = ex.digits === 3
+  const helpButton = (
+    <button onClick={() => void onHint()} disabled={busy} className={`card-paper h-16 text-xl font-extrabold text-ink disabled:opacity-40 ${compact ? 'px-4' : 'px-6'}`}>
+      💡 Ayuda
+    </button>
+  )
+
   const visible = [...ex.columns].reverse().map((c) => c.place)
   const trackerSteps = ex.columns.flatMap((c) => [
     ...(c.borrow ? [{ label: 'Pedir prestado' }] : []),
@@ -238,9 +276,9 @@ function SubtractionBoard({
       <section className="card-paper flex min-w-0 flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           <SpeakButton text={message || ex.prompt.text} />
-          <p className="flex-1 text-2xl font-black leading-tight text-ink">{phase === 'done' ? '¡Terminamos la resta!' : message}</p>
+          <p className={`flex-1 font-black leading-tight text-ink ${compact ? 'text-xl' : 'text-2xl'}`}>{phase === 'done' ? '¡Terminamos la resta!' : message}</p>
         </div>
-        <StepTracker steps={trackerSteps} current={trackerCurrent} />
+        <StepTracker steps={trackerSteps} current={trackerCurrent} compact={compact} />
         <LayoutGroup id={ex.id}>
           <div className="grid flex-1 gap-3" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
             {visible.map((p) => {
@@ -267,10 +305,17 @@ function SubtractionBoard({
                             initial={{ scale: 0.3, opacity: 0 }}
                             animate={{ scale: shown ? 1.18 : b.removed ? 0.85 : 1, opacity: b.removed ? 0.35 : 1 }}
                             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                            onClick={() => (lender ? void borrow() : tappable ? removeOne(b.id) : undefined)}
+                            onClick={() => (lender ? void borrow() : tappable ? void removeOne(b.id) : undefined)}
                             className={`relative ${tappable ? 'cursor-pointer' : 'cursor-default'}`}
                           >
-                            <Block place={b.shape} owner={b.owner} big={ex.digits === 2} />
+                            <span className={`block ${active && phase === 'remove' && !b.removed ? 'tap-me' : ''}`}>
+                              <Block place={b.shape} owner={b.owner} big={ex.digits === 2} />
+                            </span>
+                            {b.id === pointAt && (
+                              <span aria-hidden className="tap-finger pointer-events-none absolute left-1/2 top-1/2 z-10 text-5xl">
+                                👆
+                              </span>
+                            )}
                             {b.removed && <span className="absolute inset-0 flex items-center justify-center text-3xl font-black text-[#c0504d]">✕</span>}
                             {shown && (
                               <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-forest px-1 text-sm font-black text-white">{ci + 1}</span>
@@ -290,25 +335,50 @@ function SubtractionBoard({
                       Pedir prestado 🤲
                     </motion.button>
                   )}
+                  {active && toRemove > 0 && !needsBorrow && answers[colIdx] === undefined && (phase === 'remove' || (busy && removedHere > 0)) && (
+                    <motion.button
+                      animate={phase === 'remove' ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+                      transition={phase === 'remove' ? { repeat: Infinity, duration: 1.2 } : undefined}
+                      onClick={() => firstPresent && void removeOne(firstPresent)}
+                      className="btn-3d mt-2 flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl bg-forest px-1 py-2 text-xl font-black leading-tight text-white"
+                    >
+                      {p === 'units' ? 'Quitar uno' : 'Quitar una'}
+                      <span className="flex flex-wrap justify-center gap-1" aria-label={`${removedHere} de ${toRemove}`}>
+                        {Array.from({ length: toRemove }, (_, i) => (
+                          <span
+                            key={i}
+                            className={`flex items-center justify-center rounded-full border-2 border-white font-black leading-none ${compact ? 'h-4 w-4 text-[10px]' : 'h-5 w-5 text-xs'} ${i < removedHere ? 'bg-white text-[#c0504d]' : ''}`}
+                          >
+                            {i < removedHere ? '✕' : ''}
+                          </span>
+                        ))}
+                      </span>
+                    </motion.button>
+                  )}
                 </div>
               )
             })}
           </div>
         </LayoutGroup>
         {col && phase !== 'done' && (
-          <MiniEquation
-            title={PLACE_TITLE[col.place]}
-            parts={[
-              { text: col.borrow && borrowed[colIdx] ? col.top : col.digits[0] - col.lent, color: COLORS.a },
-              { text: '−' },
-              { text: col.digits[1], color: COLORS.b },
-              { text: '=' },
-              { text: guided && !(col.borrow && !borrowed[colIdx]) ? col.result : '?' },
-            ]}
-            note={col.borrow && !borrowed[colIdx] ? `¡${col.digits[0]} es menos que ${col.digits[1]}!` : undefined}
-          />
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <MiniEquation
+                title={PLACE_TITLE[col.place]}
+                parts={[
+                  { text: col.borrow && borrowed[colIdx] ? col.top : col.digits[0] - col.lent, color: COLORS.a },
+                  { text: '−' },
+                  { text: col.digits[1], color: COLORS.b },
+                  { text: '=' },
+                  { text: guided && !(col.borrow && !borrowed[colIdx]) ? col.result : '?' },
+                ]}
+                note={col.borrow && !borrowed[colIdx] ? `¡${col.digits[0]} es menos que ${col.digits[1]}!` : undefined}
+              />
+            </div>
+            {compact && helpButton}
+          </div>
         )}
-        <div className="flex min-h-20 items-center justify-center">
+        <div className={`flex items-center justify-center ${compact && phase !== 'done' ? 'hidden' : 'min-h-20'}`}>
           {phase === 'done' ? (
             <div className="flex w-full flex-col items-center gap-3">
               <Celebration message={guided ? '¡Primera hecha juntas!' : cheer} />
@@ -317,9 +387,7 @@ function SubtractionBoard({
               </div>
             </div>
           ) : (
-            <button onClick={() => void onHint()} disabled={busy} className="card-paper h-16 px-6 text-xl font-extrabold text-ink disabled:opacity-40">
-              💡 Ayuda
-            </button>
+            !compact && helpButton
           )}
         </div>
       </section>
