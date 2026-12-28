@@ -1,5 +1,6 @@
 import type { AttemptRecord, SubjectProgress } from '../profile/types'
 import type { Island, StageDefinition } from '../subjects/types'
+import { LOCKS_ON } from './locks'
 import { initialMission, missionReducer } from './missionReducer'
 import type { MissionEvent, MissionState } from './types'
 
@@ -28,6 +29,7 @@ export function needsEasier(m: MissionState) {
  */
 export function isUnlocked(progress: SubjectProgress | undefined, island: Island, stage: StageDefinition): boolean {
   if (!stage.available) return false
+  if (!LOCKS_ON) return true
   if (stage.requires.every((id) => isCompleted(progress, id))) return true
   if (!progress) return false
   return (

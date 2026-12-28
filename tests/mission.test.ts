@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { pickConcept } from '../src/core/mission/concepts'
 import { goalMet, initialMission, missionReducer, nextKind } from '../src/core/mission/missionReducer'
 import { completeStage, currentIslandIndex, firstOpenStage, isCompleted, isUnlocked, missionOf, needsEasier, nextStage } from '../src/core/mission/progress'
@@ -10,6 +10,9 @@ import { DEFAULT_MISSION } from '../src/core/subjects/types'
 import { mathConcepts } from '../src/modules/math/concepts'
 import { mathIslands } from '../src/modules/math/islands'
 import { generateSkipExercise } from '../src/modules/math/skipTest'
+
+// Las reglas de los candados se prueban siempre, aunque la versión publicada los tenga abiertos.
+vi.mock('../src/core/mission/locks', () => ({ LOCKS_ON: true }))
 
 const rules = DEFAULT_MISSION
 const at = '2026-01-01T00:00:00.000Z'
