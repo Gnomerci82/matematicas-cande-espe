@@ -6,8 +6,9 @@ import { AnswerDisplay, NumericKeypad } from '../../ui/NumericKeypad'
 import { SpeakButton } from '../../ui/SpeakButton'
 import { COLORS } from './activities/columnsUi'
 import { newSeed } from './activities/useActivityKit'
-import { generateAddition, generateAddSmall, generateMakeTen, generatePlaceValue, generateSubtraction, PLACE_LABEL, PLACES, type MathExercise } from './engine'
+import { generateAddition, generateAddSmall, generateEqualGroups, generateFairShare, generateMakeTen, generatePlaceValue, generateSubtraction, PLACE_LABEL, PLACES, things, type MathExercise } from './engine'
 import { Cube, Rod } from './manipulatives/Blocks'
+import { Basket, Plate, Thing } from './manipulatives/Things'
 
 export function generateSkipExercise(stageId: string, seed: number, age: number, index: number): MathExercise {
   // Se prueba lo más completo del nivel: empieza en dificultad media y sube.
@@ -26,6 +27,11 @@ export function generateSkipExercise(stageId: string, seed: number, age: number,
       return generateAddition(seed, d, 'carry', tier)
     case 'sub-borrow':
       return generateSubtraction(seed, d, tier)
+    case 'fair-share':
+      // El segundo siempre tiene sobrante: se pregunta cuántas sobran.
+      return generateFairShare(seed, d, tier, undefined, true)
+    case 'equal-groups':
+      return generateEqualGroups(seed, d, tier)
     default:
       throw new Error(`Nivel sin prueba: ${stageId}`)
   }
@@ -33,7 +39,14 @@ export function generateSkipExercise(stageId: string, seed: number, age: number,
 
 const isColumns = (ex: MathExercise) => ex.kind === 'vertical-addition' || ex.kind === 'vertical-subtraction'
 
+/** Lo que hay que escribir. */
+export const skipAnswer = (ex: MathExercise) => (ex.kind === 'fair-share' && ex.asksRemainder ? ex.remainder : ex.answer)
+
 function promptOf(ex: MathExercise) {
+  if (ex.kind === 'fair-share')
+    return {
+      text: `Repartimos ${things(ex.total, ex.thing)} en ${ex.baskets} canastas, todas con lo mismo. ${ex.asksRemainder ? '¿Cuántas sobran?' : '¿Cuántas van en cada una?'}`,
+    }
   if (ex.kind === 'vertical-addition') return { text: '¿Cuánto da esta suma?', speech: `¿Cuánto es ${ex.operands[0]} más ${ex.operands[1]}?` }
   if (ex.kind === 'vertical-subtraction') return { text: '¿Cuánto da esta resta?', speech: `¿Cuánto es ${ex.operands[0]} menos ${ex.operands[1]}?` }
   if (ex.kind === 'add-small') return { text: `¿Cuánto es ${ex.a} + ${ex.b}?`, speech: `¿Cuánto es ${ex.a} más ${ex.b}?` }
@@ -68,7 +81,7 @@ export function MathSkipExercise({ stageId, index, onAnswer }: SkipExerciseProps
           value={typed}
           onChange={setTyped}
           onSubmit={() => {
-            if (!columns || typed.length === String(ex.answer).length) onAnswer(value === ex.answer)
+            if (!columns || typed.length === String(ex.answer).length) onAnswer(value === skipAnswer(ex))
           }}
           maxLength={columns ? String(ex.answer).length : 2}
           keepLeadingZero={columns}
@@ -111,6 +124,40 @@ function Picture({ ex, typed }: { ex: MathExercise; typed: string }): ReactNode 
             {Array.from({ length: ex.units }, (_, i) => (
               <Cube key={i} owner={0} size={44} />
             ))}
+          </div>
+        </div>
+      )
+    case 'fair-share':
+      return (
+        <div className="flex w-full flex-col items-center gap-6">
+          <div className="flex max-w-[620px] flex-wrap justify-center gap-2 rounded-3xl bg-sage/70 p-4">
+            {Array.from({ length: ex.total }, (_, i) => (
+              <Thing key={i} kind={ex.thing} size={50} />
+            ))}
+          </div>
+          <div className="flex justify-center gap-5">
+            {Array.from({ length: ex.baskets }, (_, i) => (
+              <div key={i} className="w-[180px]">
+                <Basket minHeight={110} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    case 'equal-groups':
+      return (
+        <div className="flex flex-col items-center gap-8">
+          <div className="flex gap-3">
+            {Array.from({ length: ex.groups }, (_, i) => (
+              <Plate key={i} size={146}>
+                {Array.from({ length: ex.size }, (_, k) => (
+                  <Thing key={k} kind={ex.thing} size={32} />
+                ))}
+              </Plate>
+            ))}
+          </div>
+          <div className="text-6xl font-black">
+            <span style={{ color: COLORS.a }}>{ex.groups}</span> × <span style={{ color: COLORS.b }}>{ex.size}</span> = ?
           </div>
         </div>
       )

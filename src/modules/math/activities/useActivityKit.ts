@@ -40,11 +40,11 @@ export function useActivityKit(stage: StageDefinition) {
 
   /** Tras varias ayudas seguidas conviene volver a números más chicos. */
   const easier = needsEasier(missionOf(current?.progress.math, stage))
-  const tier = easier
-    ? 0
-    : tierFromIndependent(current?.progress.math?.history.filter((h) => h.stageId === stage.id && !h.conceptual && h.outcome === 'independent-correct').length ?? 0)
+  /** Ejercicios de este nivel resueltos sin ayuda. */
+  const solved = current?.progress.math?.history.filter((h) => h.stageId === stage.id && !h.conceptual && h.outcome === 'independent-correct').length ?? 0
+  const tier = easier ? 0 : tierFromIndependent(solved)
 
-  return { say, record, alive, tier, easier, age: current?.age ?? 7, name: current?.displayName ?? '', autoAdvanceMs: current?.preferences.autoAdvanceMs ?? 3500 }
+  return { say, record, alive, solved, tier, easier, age: current?.age ?? 7, name: current?.displayName ?? '', autoAdvanceMs: current?.preferences.autoAdvanceMs ?? 3500 }
 }
 
 export const newSeed = () => Math.floor(Math.random() * 1e9)

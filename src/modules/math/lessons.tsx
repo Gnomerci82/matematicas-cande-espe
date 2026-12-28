@@ -2,11 +2,15 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import type { LessonDefinition as Lesson } from '../../core/subjects/types'
 import { AnimatedBlock, Cube, Rod, type Owner } from './manipulatives/Blocks'
+import { Basket, CountBadge, Plate, Thing } from './manipulatives/Things'
 
 /* ---------- piezas de dibujo comunes ---------- */
 
-function Equation({ parts }: { parts: (string | number)[] }) {
-  const colors = ['#d08a64', '#2f5d46', '#5f9ba8', '#2f5d46', '#3a7d5c']
+const EQUATION_COLORS = ['#d08a64', '#2f5d46', '#5f9ba8', '#2f5d46', '#3a7d5c']
+/** Sumas repetidas: todos los grupos del mismo color. */
+const REPEATED_COLORS = ['#5f9ba8', '#2f5d46']
+
+function Equation({ parts, colors = EQUATION_COLORS }: { parts: (string | number)[]; colors?: string[] }) {
   return (
     <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-6xl font-black">
       {parts.map((p, i) => (
@@ -357,6 +361,75 @@ function AnimatedBlockShape({ shape, owner }: { shape: 'tens' | 'units'; owner: 
   return shape === 'tens' ? <Rod owner={owner} height={136} /> : <Cube owner={owner} size={36} />
 }
 
+/* ---------- Isla 2 · 1. Repartimos en canastas ---------- */
+
+function FairShareScene({ step }: { step: number }) {
+  const extra = step >= 5
+  const total = extra ? 7 : 6
+  const rounds = step === 0 ? 0 : step === 1 ? 1 : 2
+  const ids = Array.from({ length: total }, (_, i) => `m${i}`)
+  const pile = ids.slice(rounds * 3)
+  const apple = (id: string, size: number, badge?: number) => (
+    <motion.div key={id} layoutId={`share-${id}`} className="relative" transition={{ type: 'spring', stiffness: 160, damping: 20, delay: (Number(id.slice(1)) % 3) * 0.25 }}>
+      <Thing kind="manzana" size={size} />
+      {badge !== undefined && <CountBadge n={badge} />}
+    </motion.div>
+  )
+  return (
+    <LayoutGroup id="lesson-share">
+      <div className="flex flex-col items-center gap-5 pt-8">
+        <div className={`flex h-24 min-w-[440px] items-center justify-center gap-2 rounded-3xl px-6 ${extra ? 'bg-[#fff3e6]' : 'bg-sage/70'}`}>
+          {pile.map((id) => apple(id, 60))}
+          {step === 6 && <span className="ml-3 text-3xl font-black text-[#d08a64]">sobra 1</span>}
+        </div>
+        <div className="grid grid-cols-3 gap-6">
+          {[0, 1, 2].map((b) => (
+            <div key={b} className="w-[210px]">
+              <Basket minHeight={150} highlight={step === 3}>
+                {ids.slice(0, rounds * 3).filter((_, i) => i % 3 === b).map((id, k) => apple(id, 60, step === 3 ? k + 1 : undefined))}
+              </Basket>
+            </div>
+          ))}
+        </div>
+        <div className="flex h-16 items-center">
+          {step === 4 && <Equation parts={[6, '÷', 3, '=', 2]} />}
+          {step === 6 && <Equation parts={[7, '÷', 3, '=', 2, 'y sobra 1']} />}
+        </div>
+      </div>
+    </LayoutGroup>
+  )
+}
+
+/* ---------- Isla 2 · 2. Grupos iguales ---------- */
+
+function EqualGroupsScene({ step }: { step: number }) {
+  return (
+    <div className="flex flex-col items-center gap-6 pt-6">
+      <div className="flex gap-6">
+        {[0, 1, 2].map((g) => (
+          <motion.div key={g} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: g * 0.25 }} className="relative">
+            <Plate size={220} highlight={step === 1 || step === 3}>
+              {[0, 1, 2, 3].map((k) => (
+                <Thing key={k} kind="frutilla" size={62} />
+              ))}
+            </Plate>
+            {step === 3 && (
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.8 + g * 0.7 }} className="absolute -top-2 right-2 flex h-14 min-w-14 items-center justify-center rounded-full bg-forest px-2 text-3xl font-black text-white">
+                {(g + 1) * 4}
+              </motion.span>
+            )}
+          </motion.div>
+        ))}
+      </div>
+      <div className="flex h-20 items-center">
+        {(step === 2 || step === 3) && <Equation parts={[4, '+', 4, '+', 4, ...(step === 3 ? ['=', 12] : [])]} colors={REPEATED_COLORS} />}
+        {step === 4 && <Equation parts={[3, '×', 4]} />}
+        {step === 5 && <Equation parts={[3, '×', 4, '=', 12]} />}
+      </div>
+    </div>
+  )
+}
+
 /* ---------- registro ---------- */
 
 export const mathLessons: Record<string, Lesson> = {
@@ -429,5 +502,30 @@ export const mathLessons: Record<string, Lesson> = {
       'En las decenas quedaron 2 barras. Escribimos 2. ¡32 menos 5 es 27!',
     ],
     Scene: BorrowScene,
+  },
+  'fair-share': {
+    title: 'Repartimos en canastas',
+    steps: [
+      'Repartir es darles a todas lo mismo. Tenemos 6 manzanas y 3 canastas.',
+      'Damos una vuelta: una manzana para cada canasta.',
+      'Quedaban 3. Damos otra vuelta: una más para cada canasta.',
+      'No queda ninguna afuera. Contamos: hay 2 en cada canasta. ¡Todas tienen lo mismo!',
+      'Lo escribimos así: 6 ÷ 3 = 2. Quiere decir que 6 repartidas en 3 canastas son 2 para cada una.',
+      '¿Y si tenemos 7 manzanas? Damos las mismas dos vueltas y queda 1 afuera.',
+      'No alcanza para darles a las 3 canastas. Esa manzana sobra: hay 2 en cada una y sobra 1.',
+    ],
+    Scene: FairShareScene,
+  },
+  'equal-groups': {
+    title: 'Grupos iguales',
+    steps: [
+      'Acá hay 3 platos. Cada plato tiene 4 frutillas.',
+      'Todos los platos tienen lo mismo. Son grupos iguales.',
+      'Para saber cuántas hay en total, sumamos los platos: 4 + 4 + 4.',
+      'Contamos de 4 en 4: cuatro, ocho, doce. ¡Hay 12!',
+      'Hay una forma más corta de escribirlo: 3 × 4. Quiere decir 3 veces 4.',
+      'El 3 dice cuántos platos hay. El 4 dice cuántas frutillas tiene cada uno. ¡3 × 4 es 12!',
+    ],
+    Scene: EqualGroupsScene,
   },
 }

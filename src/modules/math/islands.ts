@@ -1,7 +1,7 @@
 import { DEFAULT_MISSION, DEFAULT_SKIP_TEST, type Island, type StageDefinition } from '../../core/subjects/types'
 
 /** Niveles ya programados. */
-const AVAILABLE = new Set(['add-small', 'make-ten', 'place-value', 'add-vertical-no-carry', 'add-vertical-carry', 'sub-borrow'])
+const AVAILABLE = new Set(['add-small', 'make-ten', 'place-value', 'add-vertical-no-carry', 'add-vertical-carry', 'sub-borrow', 'fair-share', 'equal-groups'])
 
 function level(
   islandId: string,

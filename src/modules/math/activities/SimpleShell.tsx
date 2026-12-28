@@ -11,6 +11,8 @@ interface Props {
   ex: MathExercise & { answer: number }
   intro: string | null
   kit: ReturnType<typeof useActivityKit>
+  /** Primer ejercicio, resuelto juntas: cuenta como hecho con ayuda. */
+  guided?: boolean
   /** Frase extra después de la consigna. */
   extraSpeech?: string
   /** Pista tras un error (sin "Casi.": la app agrega un comienzo variado). */
@@ -20,14 +22,16 @@ interface Props {
   /** Animación de ayuda propia de la actividad. Debe dejar a la vista la respuesta. */
   demonstrate(): Promise<void>
   onNext(assisted: boolean): void
+  /** Al resolverse, para mostrar el resultado en el dibujo. */
+  onSolved?(): void
   children: ReactNode
 }
 
 /** Marco común de las actividades de respuesta única: consigna, visual, teclado, ayuda y festejo. */
-export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, demonstrate, onNext, children }: Props) {
+export function SimpleShell({ ex, intro, kit, guided = false, extraSpeech, hint, successText, demonstrate, onNext, onSolved, children }: Props) {
   const [typed, setTyped] = useState('')
   const [mistakes, setMistakes] = useState(0)
-  const [assisted, setAssisted] = useState(false)
+  const [assisted, setAssisted] = useState(guided)
   const [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(ex.prompt.text)
@@ -44,6 +48,7 @@ export function SimpleShell({ ex, intro, kit, extraSpeech, hint, successText, de
 
   const finish = async (wasAssisted: boolean) => {
     setDone(true)
+    onSolved?.()
     void kit.record({ exerciseId: ex.id, stageId: ex.stageId, skillId: ex.skillId, conceptual: false, outcome: wasAssisted ? 'assisted' : 'independent-correct', hintsUsed: wasAssisted ? 1 : 0 })
     const c = wasAssisted ? phrase('together') : phrase('great', { name: kit.name })
     setCheer(c)

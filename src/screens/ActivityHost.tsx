@@ -52,7 +52,8 @@ function StageSession({ subject, island, stage }: { subject: SubjectModule; isla
   )
 
   const back = `/materia/${subject.id}`
-  const next = nextStage(progress, island, stage)
+  const map = `${back}?isla=${island.order}`
+  const next = nextStage(progress, subject.islands, island, stage)
 
   const finishLesson = async () => {
     setShowLesson(false)
@@ -102,7 +103,7 @@ function StageSession({ subject, island, stage }: { subject: SubjectModule; isla
     <main className="flex h-full flex-col">
       <TopBar
         title={stage.title}
-        back={back}
+        back={map}
         below={
           practice ? (
             <span className="text-lg font-extrabold text-ink/60">⭐ Nivel completo · práctica libre</span>
@@ -128,7 +129,7 @@ function StageSession({ subject, island, stage }: { subject: SubjectModule; isla
             total={stage.mission.requiredIndependent}
             next={next?.title}
             onNext={() => next && navigate(`${back}/nivel/${next.id}`)}
-            onMap={() => navigate(back)}
+            onMap={() => navigate(map)}
           />
         ) : view.kind === 'concept' ? (
           <ConceptCard key={`${view.question.id}-${round}`} question={view.question} mode="mission" onAnswered={(ok) => answerConcept(view.question, ok)} onNext={afterConcept} />

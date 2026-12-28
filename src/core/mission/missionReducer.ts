@@ -71,5 +71,6 @@ export function nextKind(s: MissionState, rules: MissionRules): 'exercise' | 'co
   const missing = rules.requiredConceptual - s.conceptualCorrect
   if (missing <= 0) return 'exercise'
   if (s.independentCorrect >= rules.requiredIndependent - missing) return 'conceptual'
-  return s.independentCorrect >= 3 && !s.conceptualRest ? 'conceptual' : 'exercise'
+  // Después de un ejercicio con ayuda siempre va uno parecido, antes de preguntar otra cosa.
+  return s.independentCorrect >= 3 && !s.conceptualRest && !s.pendingIsomorph ? 'conceptual' : 'exercise'
 }

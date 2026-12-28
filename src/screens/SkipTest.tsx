@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useProfiles } from '../app/profiles'
 import { useAutoSpeak } from '../app/useSpeak'
 import { pickConcept } from '../core/mission/concepts'
-import { completeStage, isCompleted, isUnlocked, nextStage } from '../core/mission/progress'
+import { completeStage, firstOpenStage, isUnlocked, nextStage } from '../core/mission/progress'
 import { emptySubjectProgress } from '../core/profile/factory'
 import { getSubject } from '../core/subjects/registry'
 import type { Island, StageDefinition, SubjectModule } from '../core/subjects/types'
@@ -31,11 +31,12 @@ function TestSession({ subject, island, stage }: { subject: SubjectModule; islan
   const [question] = useState(() => pickConcept(subject.concepts![stage.id], []))
   const { exercises, requiredConceptual } = stage.skipTest
   const back = `/materia/${subject.id}`
+  const map = `${back}?isla=${island.order}`
   const SkipExercise = subject.SkipExercise!
   const done = index >= exercises
-  const next = nextStage(progress, island, stage)
+  const next = nextStage(progress, subject.islands, island, stage)
   // Si el nivel estaba cerrado, se sigue por el primero abierto sin completar.
-  const practiceAt = isUnlocked(progress, island, stage) ? stage : (island.levels.find((l) => isUnlocked(progress, island, l) && !isCompleted(progress, l.id)) ?? stage)
+  const practiceAt = isUnlocked(progress, island, stage) ? stage : (firstOpenStage(progress, subject.islands) ?? stage)
 
   const answer = (correct: boolean) => {
     const ok = allRight && correct
@@ -51,7 +52,7 @@ function TestSession({ subject, island, stage }: { subject: SubjectModule; islan
     <main className="flex h-full flex-col">
       <TopBar
         title={stage.title}
-        back={back}
+        back={map}
         below={
           <span className="text-lg font-extrabold text-ink/60">
             ¡Ya sé esto!{done ? '' : ` · ${index + 1} de ${exercises}`}
@@ -66,7 +67,7 @@ function TestSession({ subject, island, stage }: { subject: SubjectModule; islan
             total={stage.mission.requiredIndependent}
             next={next?.title}
             onNext={() => next && navigate(`${back}/nivel/${next.id}`)}
-            onMap={() => navigate(back)}
+            onMap={() => navigate(map)}
           />
         ) : done ? (
           <PracticeTogether title={practiceAt.title} onStart={() => navigate(`${back}/nivel/${practiceAt.id}`, { replace: true })} />
