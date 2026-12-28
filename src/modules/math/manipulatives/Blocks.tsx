@@ -53,7 +53,7 @@ export function Flat({ owner, size = 62 }: { owner: Owner; size?: number }) {
 export function Block({ place, owner, big }: { place: Place; owner: Owner; big?: boolean }) {
   if (place === 'units') return <Cube owner={owner} size={big ? 36 : 26} />
   if (place === 'tens') return <Rod owner={owner} height={big ? 136 : 96} />
-  return <Flat owner={owner} size={big ? 80 : 62} />
+  return <Flat owner={owner} size={big ? 80 : 56} />
 }
 
 /** Un bloque con identidad estable para que Framer Motion anime sus cambios de lugar. */
