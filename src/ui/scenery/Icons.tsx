@@ -291,6 +291,60 @@ export function StageIcon({ id, size = 84 }: { id: string; size?: number }) {
         </g>
       )
       break
+    case 'read-sounds':
+      body = (
+        <g>
+          <path d="M16 34 h10 l14 -12 v36 l-14 -12 h-10 z" fill={C.blue} />
+          <path d="M48 30 q7 10 0 20 M56 23 q13 17 0 34" stroke={C.peach} strokeWidth="5" fill="none" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'read-syllables':
+      body = (
+        <g fontSize="18" fontWeight="900" fill={C.ink} textAnchor="middle" fontFamily="Nunito Variable, sans-serif">
+          <rect x="8" y="28" width="31" height="28" rx="7" fill={C.peach} />
+          <rect x="41" y="28" width="31" height="28" rx="7" fill={C.lilac} />
+          <text x="23.5" y="48">ma</text>
+          <text x="56.5" y="48">no</text>
+        </g>
+      )
+      break
+    case 'read-words':
+      body = (
+        <g>
+          <rect x="12" y="12" width="56" height="54" rx="8" fill="#fffdf7" stroke={C.sand} strokeWidth="3" />
+          <circle cx="40" cy="31" r="12" fill="#f2c14e" />
+          <text x="40" y="60" fontSize="15" fontWeight="900" fill={C.ink} textAnchor="middle" fontFamily="Nunito Variable, sans-serif">sol</text>
+        </g>
+      )
+      break
+    case 'read-sentences':
+      body = (
+        <g>
+          <path d="M12 18 h56 a6 6 0 0 1 6 6 v26 a6 6 0 0 1 -6 6 h-30 l-12 12 v-12 h-14 a6 6 0 0 1 -6 -6 v-26 a6 6 0 0 1 6 -6z" fill={C.blue} />
+          <path d="M18 31 h44 M18 43 h30" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'read-stories':
+      body = (
+        <g>
+          <path d="M8 22 q16 -7 32 3 q16 -10 32 -3 v40 q-16 -6 -32 4 q-16 -10 -32 -4z" fill={C.peach} />
+          <path d="M12 20 q14 -5 28 4 q14 -9 28 -4 v37 q-14 -5 -28 4 q-14 -9 -28 -4z" fill="#fffdf7" />
+          <path d="M40 24 v37 M18 31 q8 -2 16 2 M18 41 q8 -2 16 2 M46 33 q8 -4 16 -2 M46 43 q8 -4 16 -2" stroke={C.ink} strokeOpacity="0.5" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'read-clues':
+      body = (
+        <g>
+          <rect x="12" y="12" width="44" height="54" rx="5" fill="#fffdf7" stroke={C.sand} strokeWidth="3" />
+          <path d="M20 24 h28 M20 34 h28 M20 44 h14" stroke={C.ink} strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="48" cy="46" r="13" fill="#cfe6ea" fillOpacity="0.85" stroke="#8a6a4f" strokeWidth="4" />
+          <path d="M58 56 l11 12" stroke="#8a6a4f" strokeWidth="6" strokeLinecap="round" />
+        </g>
+      )
+      break
     default:
       body = <circle cx="40" cy="40" r="20" fill={C.sand} />
   }
