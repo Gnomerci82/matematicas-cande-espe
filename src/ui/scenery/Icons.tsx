@@ -291,6 +291,83 @@ export function StageIcon({ id, size = 84 }: { id: string; size?: number }) {
         </g>
       )
       break
+    case 'en-casa':
+      body = (
+        <g>
+          <path d="M12 40 L40 14 L68 40" fill="none" stroke="#c8795a" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M20 38 L40 20 L60 38 V70 H20 Z" fill="#f4ecd8" />
+          <path d="M36 36 H44 V46 L52 62 Q53 66 49 66 H31 Q27 66 28 62 L36 46 Z" fill="#fffdf7" stroke={C.ink} strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M32 56 H48 L51 63 H29 Z" fill={C.peach} />
+        </g>
+      )
+      break
+    case 'exp-float':
+      body = (
+        <g>
+          <path d="M12 26 H68 V62 Q68 68 62 68 H18 Q12 68 12 62 Z" fill="#eef7f9" />
+          <path d="M12 38 Q22 34 31 38 T50 38 T68 38 V62 Q68 68 62 68 H18 Q12 68 12 62 Z" fill="#9fd0e0" />
+          <circle cx="29" cy="35" r="10" fill={C.peach} />
+          <circle cx="53" cy="60" r="7" fill="#8fa0ad" />
+          <path d="M12 26 V62 Q12 68 18 68 H62 Q68 68 68 62 V26" fill="none" stroke="#7ba6bb" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'exp-magnet':
+      body = (
+        <g>
+          <path d="M18 52 V34 A22 22 0 0 1 62 34 V52 H47 V35 A7 7 0 0 0 33 35 V52 Z" fill={C.red} />
+          <path d="M18 43 H33 V52 H18 Z M47 43 H62 V52 H47 Z" fill="#dfe5e8" />
+          <path d="M25 58 V66 M40 56 V64 M55 58 V66" stroke="#8fa0ad" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'exp-mix':
+      body = (
+        <g>
+          <circle cx="30" cy="30" r="19" fill="#f7cf3d" opacity="0.9" />
+          <circle cx="52" cy="30" r="19" fill="#5b9bd0" opacity="0.85" />
+          <path d="M41 14.5 A19 19 0 0 1 41 45.5 A19 19 0 0 1 41 14.5 Z" fill="#6fae5a" />
+          <path d="M41 50 V66 M35 60 L41 67 L47 60" stroke={C.ink} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )
+      break
+    case 'exp-heat':
+      body = (
+        <g>
+          <path d="M34 16 A6 6 0 0 1 46 16 V46 A13 13 0 1 1 34 46 Z" fill="#fffdf7" stroke="#8fa0ad" strokeWidth="3" />
+          <circle cx="40" cy="56" r="8" fill={C.red} />
+          <path d="M40 54 V28" stroke={C.red} strokeWidth="5" strokeLinecap="round" />
+          <circle cx="16" cy="28" r="8" fill="#f2c14e" />
+          <path d="M64 19 V37 M56 23.5 L72 32.5 M72 23.5 L56 32.5" stroke="#7fb6cf" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'exp-light':
+      body = (
+        <g>
+          <path d="M24 22 L70 8 V60 L24 36 Z" fill="#fdeab8" />
+          <rect x="6" y="23" width="14" height="12" rx="2" fill="#6b7f95" />
+          <path d="M20 23 L27 18 V40 L20 35 Z" fill="#8fa3b8" />
+          <circle cx="48" cy="34" r="9" fill={C.peach} />
+          <path d="M44 42 H52 V62 H44 Z" fill={C.peach} />
+          <path d="M52 62 H74 L70 68 H46 Z" fill={C.ink} opacity="0.45" />
+        </g>
+      )
+      break
+    case 'exp-fair':
+      body = (
+        <g>
+          {[22, 58].map((x, i) => (
+            <g key={x}>
+              <path d={`M${x} 50 V${i ? 38 : 22}`} stroke="#6fae5a" strokeWidth="4" strokeLinecap="round" />
+              <path d={`M${x} ${i ? 40 : 30} q-12 -8 -13 2 q6 6 13 -2 q12 -8 13 2 q-6 6 -13 -2 Z`} fill={i ? '#c9b65a' : '#6fae5a'} />
+              <path d={`M${x - 13} 50 H${x + 13} L${x + 9} 69 H${x - 9} Z`} fill="#d0825f" />
+            </g>
+          ))}
+          <path d="M22 5 Q14 16 22 18 Q30 16 22 5 Z" fill="#5fb3d6" />
+        </g>
+      )
+      break
     default:
       body = <circle cx="40" cy="40" r="20" fill={C.sand} />
   }
