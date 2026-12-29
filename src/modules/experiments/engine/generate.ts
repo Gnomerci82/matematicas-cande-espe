@@ -110,7 +110,7 @@ const float: Sorting = {
   askWhich: ['¿Cuál va a flotar?', '¿Cuál se va a hundir?'],
   askAll: 'Marcá todo lo que va a flotar.',
   rule: 'Imaginá que lo tenés en la mano. ¿Es liviano para el tamaño que tiene? Entonces flota.',
-  reason: (id) => (FLOATS.includes(id) ? 'Para el tamaño que tiene, es liviano.' : 'Para el tamaño que tiene, es pesado.'),
+  reason: (id) => `Para el tamaño que tiene, es ${FLOATS.includes(id) ? 'livian' : 'pesad'}${fem(id) ? 'a' : 'o'}.`,
 }
 
 const magnet: Sorting = {
@@ -124,7 +124,7 @@ const magnet: Sorting = {
   askWhich: ['¿Cuál se va a pegar al imán?', '¿Cuál no se va a pegar al imán?'],
   askAll: 'Marcá todo lo que se va a pegar al imán.',
   rule: 'Pensá de qué está hecho. El imán atrae las cosas que tienen hierro, y el acero tiene hierro.',
-  reason: (id) => (NO_STICK[id] ? `No lo atrae, porque ${NO_STICK[id]}.` : 'Tiene hierro, y al hierro el imán lo atrae.'),
+  reason: (id) => (NO_STICK[id] ? `El imán no ${fem(id) ? 'la' : 'lo'} atrae, porque ${NO_STICK[id]}.` : 'Tiene hierro, y el imán atrae al hierro.'),
 }
 
 const dissolve: Sorting = {

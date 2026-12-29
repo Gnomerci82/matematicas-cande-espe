@@ -26,8 +26,9 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** Lo que tarda en verse el resultado del experimento. */
 const WATCH_MS = 2300
 
-const Finger = () => (
-  <span aria-hidden className="tap-finger pointer-events-none absolute -bottom-7 left-1/2 z-20 text-4xl">
+/** `inside`: en botones bajos va sobre el mismo botón, para no señalar al de abajo. */
+const Finger = ({ inside }: { inside?: boolean }) => (
+  <span aria-hidden className={`tap-finger pointer-events-none absolute z-20 text-4xl ${inside ? 'bottom-3 right-1' : '-bottom-7 left-1/2'}`}>
     👆
   </span>
 )
@@ -171,13 +172,13 @@ export function ExperimentBoard({ ex, kit, mode, intro, guided = false, onAnswer
         aria-pressed={on}
         onClick={() => toggle(o)}
         disabled={state !== 'asking'}
-        animate={{ scale: on && state === 'asking' ? 1.03 : 1, opacity: practice && state === 'done' && !yes ? 0.6 : 1 }}
+        animate={{ scale: on && state === 'asking' ? 1.03 : 1, opacity: practice && state === 'done' && !yes ? 0.8 : 1 }}
         className={`relative flex items-center justify-center rounded-3xl border-4 text-ink ${yes ? 'border-forest bg-[#e3f0d8]' : on ? 'border-peach bg-[#fff3e6]' : 'border-[#e9e4d4] bg-[#fffaf0]'} ${className}`}
       >
         {o.bench ? <BenchPicture bench={o.bench} size={size} tested={tested} /> : <span className="text-4xl leading-none">{o.icon}</span>}
         <span className="text-xl font-black leading-tight">{o.label}</span>
         {on && <span className="absolute -right-3 -top-3 flex h-10 w-10 items-center justify-center rounded-full bg-peach text-2xl font-black text-white">✓</span>}
-        {target === o.id && <Finger />}
+        {target === o.id && <Finger inside={!!ex.show} />}
       </motion.button>
     )
   }
@@ -206,7 +207,7 @@ export function ExperimentBoard({ ex, kit, mode, intro, guided = false, onAnswer
               )}
             </div>
           ) : (
-            <div className="flex items-stretch gap-4">{ex.options.map((o) => option(o, size, 'flex-col gap-2 p-3'))}</div>
+            <div className="flex items-stretch gap-4">{ex.options.map((o) => option(o, size, `flex-col gap-2 p-3 ${o.bench ? '!justify-start' : ''}`))}</div>
           )}
         </div>
         <div className="flex h-36 shrink-0 flex-col items-center justify-center gap-3">{footer}</div>

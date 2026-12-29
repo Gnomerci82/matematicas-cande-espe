@@ -38,6 +38,12 @@ const DRAWINGS: Record<string, ReactNode> = {
       <circle cx="24" cy="26" r="2" fill={SHADOW} stroke="none" />
     </g>
   ),
+  sandia: (
+    <>
+      <ellipse cx="40" cy="42" rx="35" ry="26" fill="#6fae5a" stroke="#3f7a3a" strokeWidth="3" />
+      <path d="M22 21 Q14 42 22 63 M34 16.5 Q29 42 34 67.5 M46 16.5 Q51 42 46 67.5 M58 21 Q66 42 58 63" stroke="#3f7a3a" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+    </>
+  ),
   piedra: (
     <>
       <path d="M8 58 Q6 36 24 24 Q42 12 60 28 Q76 42 72 60 Q40 70 8 58 Z" fill="#a4a8ab" stroke="#6f7478" strokeWidth="3" strokeLinejoin="round" />
@@ -235,7 +241,7 @@ function Paint({ b, tested }: { b: Extract<Bench, { k: 'paint' }>; tested: boole
       {b.ask === 'result' && !tested ? (
         <Ask x={100} y={152} />
       ) : (
-        <motion.g initial={b.ask === 'result' ? { scale: 0.2, rotate: -120 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ duration: 0.9 }} style={{ transformOrigin: '100px 152px' }}>
+        <motion.g initial={b.ask === 'result' ? { scale: 0.2, rotate: -120 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ duration: 0.9 }}>
           <Blob color={b.result} x={100} y={152} s={1.15} />
         </motion.g>
       )}
@@ -295,7 +301,7 @@ function Jar({ b, tested }: { b: Extract<Bench, { k: 'jar' }>; tested: boolean }
       >
         <Pile stuff={b.stuff} x={92} y={58} />
       </motion.g>
-      <motion.g initial={false} animate={tested ? { rotate: [0, 9, -7, 9, -5, 0] } : { rotate: 0 }} transition={{ duration: 1.8, delay: 0.5 }} style={{ transformOrigin: '146px 40px' }}>
+      <motion.g initial={false} animate={tested ? { rotate: [0, 9, -7, 9, -5, 0] } : { rotate: 0 }} transition={{ duration: 1.8, delay: 0.5 }} style={{ originY: 0 }}>
         <path d="M150 30 L128 164" stroke="#98a4ab" strokeWidth="6" strokeLinecap="round" />
         <ellipse cx="126" cy="172" rx="9" ry="13" fill="#c3ccd1" stroke="#98a4ab" strokeWidth="2.5" transform="rotate(9 126 172)" />
       </motion.g>
@@ -327,7 +333,6 @@ function Heat({ b, tested }: { b: Extract<Bench, { k: 'heat' }>; tested: boolean
   const cold = b.place === 'freezer' || b.place === 'fridge'
   const on = tested ? b.change : 'same'
   const slow = { duration: 1.8, delay: 0.3 }
-  const box = { transformOrigin: '100px 160px' }
   return (
     <>
       <rect x="6" y="6" width="188" height="188" rx="20" fill={bg} stroke={cold ? '#a9c3cf' : '#ecdcae'} strokeWidth={cold ? 7 : 3} />
@@ -340,16 +345,17 @@ function Heat({ b, tested }: { b: Extract<Bench, { k: 'heat' }>; tested: boolean
       )}
       <motion.g
         initial={false}
-        style={box}
-        animate={on === 'melt' ? { scaleY: 0.16, scaleX: 1.15, opacity: 0.85 } : on === 'slow' ? { scaleY: 0.72, scaleX: 1, opacity: 1 } : on === 'dry' && b.thing === 'charco' ? { scale: 0.12, opacity: 0.4 } : { scaleX: 1, scaleY: 1, scale: 1, opacity: 1 }}
+        // Se achata contra la mesa, no hacia el centro.
+        style={{ originY: 1 }}
+        animate={on === 'melt' ? { scaleY: 0.1, scaleX: 1.15, opacity: 0 } : on === 'slow' ? { scaleY: 0.72, scaleX: 1, opacity: 1 } : on === 'dry' && b.thing === 'charco' ? { scale: 0.12, opacity: 0.4 } : { scaleX: 1, scaleY: 1, scale: 1, opacity: 1 }}
         transition={tested ? slow : { duration: 0 }}
       >
         <ThingG id={b.thing} x={100} y={b.thing === 'charco' ? 134 : 118} s={92} />
       </motion.g>
       {b.thing === 'remera' && (
-        <motion.g initial={false} animate={{ opacity: on === 'dry' ? 0 : 1 }} transition={slow} fill={WATER} stroke={GLASS} strokeWidth="1.5">
-          {[[82, 112], [104, 128], [118, 104], [92, 142]].map(([x, y]) => (
-            <path key={x} d={`M${x} ${y} q-6 9 0 12 q6 -3 0 -12 Z`} />
+        <motion.g initial={false} animate={{ opacity: on === 'dry' ? 0 : 1 }} transition={slow} fill="#d8f1fb" stroke="#3d6e96" strokeWidth="1.5">
+          {[[84, 104], [106, 120], [121, 98], [90, 138], [112, 146]].map(([x, y]) => (
+            <path key={x} d={`M${x} ${y} q-9 13 0 17 q9 -4 0 -17 Z`} />
           ))}
         </motion.g>
       )}
@@ -376,8 +382,8 @@ const Flashlight = ({ x, y, rotate = 0 }: { x: number; y: number; rotate?: numbe
   </g>
 )
 
-const NEAR_X: Record<Level, number> = { 3: 58, 2: 88, 1: 118 }
-const SHADOW_SIZE: Record<Level, number> = { 3: 112, 2: 72, 1: 46 }
+const NEAR_X: Record<Level, number> = { 3: 54, 2: 76, 1: 100 }
+const SHADOW_SIZE: Record<Level, number> = { 3: 104, 2: 68, 1: 42 }
 
 function Wall({ b, tested }: { b: Extract<Bench, { k: 'wall' }>; tested: boolean }) {
   const x = NEAR_X[b.near]
@@ -385,20 +391,20 @@ function Wall({ b, tested }: { b: Extract<Bench, { k: 'wall' }>; tested: boolean
   return (
     <>
       <rect x="4" y="10" width="192" height="180" rx="16" fill="#e9e6f2" />
-      <rect x="140" y="10" width="56" height="180" rx="12" fill={tested ? '#fff3c4' : '#d9d4e8'} />
-      {tested && <motion.path initial={{ opacity: 0 }} animate={{ opacity: 0.75 }} d="M36 100 L140 16 V184 Z" fill="#fff0a8" />}
+      <rect x="122" y="10" width="74" height="180" rx="12" fill={tested ? '#fff3c4' : '#d9d4e8'} />
+      {tested && <motion.path initial={{ opacity: 0 }} animate={{ opacity: 0.75 }} d="M36 100 L122 16 V184 Z" fill="#fff0a8" />}
       <Flashlight x={20} y={100} />
       {tested && (
         // La pared se ve de costado: la sombra queda angosta y alta.
         <motion.g initial={{ opacity: 0 }} animate={{ opacity: b.clear ? 0.12 : 0.72 }} transition={{ delay: 0.4 }}>
-          <g transform={`translate(168 100) scale(${Math.min(1, 50 / size)} 1) translate(-168 -100)`}>
-            <ThingG id={b.thing} x={168} y={100} s={size} shadow />
+          <g transform={`translate(159 100) scale(${Math.min(1, 72 / size)} 1) translate(-159 -100)`}>
+            <ThingG id={b.thing} x={159} y={100} s={size} shadow />
           </g>
         </motion.g>
       )}
       <ThingG id={b.thing} x={x} y={100} s={36} />
       <path d={`M${x} 122 V176`} stroke="#b3aac8" strokeWidth="4" />
-      <path d="M12 178 H138" stroke="#b3aac8" strokeWidth="5" strokeLinecap="round" />
+      <path d="M12 178 H120" stroke="#b3aac8" strokeWidth="5" strokeLinecap="round" />
     </>
   )
 }
@@ -421,16 +427,16 @@ function FloorLight({ b, tested }: { b: Extract<Bench, { k: 'floor' }>; tested: 
 }
 
 function Sunny({ b, tested }: { b: Extract<Bench, { k: 'sunny' }>; tested: boolean }) {
-  const at: Record<Level, [number, number]> = { 1: [26, 104], 2: [40, 52], 3: [92, 28] }
+  const at: Record<Level, [number, number]> = { 1: [28, 112], 2: [44, 48], 3: [100, 28] }
   const [x, y] = at[b.sun]
-  const length = { 1: 110, 2: 58, 3: 22 }[b.sun]
+  const length = { 1: 98, 2: 52, 3: 18 }[b.sun]
   return (
     <>
       <rect x="4" y="6" width="192" height="188" rx="18" fill="#d9ecf4" />
       <path d="M4 146 H196 V176 Q196 194 178 194 H22 Q4 194 4 176 Z" fill="#b7d19c" />
       <Sun x={x} y={y} r={14} />
-      {tested && <motion.rect initial={{ width: 0 }} animate={{ width: length }} transition={{ duration: 0.9 }} x="80" y="152" height="16" rx="8" fill={SHADOW} opacity="0.55" />}
-      <ThingG id={b.thing} x={84} y={126} s={64} />
+      {tested && <motion.rect initial={{ width: 0 }} animate={{ width: length }} transition={{ duration: 0.9 }} x="94" y="150" height="16" rx="8" fill={SHADOW} opacity="0.55" />}
+      <ThingG id={b.thing} x={98} y={126} s={58} />
     </>
   )
 }
@@ -444,18 +450,25 @@ function Pot({ b, tested }: { b: Extract<Bench, { k: 'pot' }>; tested: boolean }
   return (
     <>
       <rect x="6" y="6" width="188" height="188" rx="20" fill={b.light ? '#fff1c2' : '#7b7f95'} />
-      {b.light ? <Sun x={38} y={40} r={14} /> : <path d="M46 24 A18 18 0 1 0 54 50 A15 15 0 0 1 46 24 Z" fill="#d6d8e4" />}
+      {b.light ? (
+        <Sun x={38} y={40} r={14} />
+      ) : (
+        <g>
+          <circle cx="38" cy="40" r="14" fill="#a9adc0" stroke="#d6d8e4" strokeWidth="3" />
+          <path d="M20 24 L56 56" stroke="#e5736b" strokeWidth="6" strokeLinecap="round" />
+        </g>
+      )}
       <g transform="translate(160 40)">
         <path d="M0 -20 Q-16 4 0 12 Q16 4 0 -20 Z" fill={b.water ? '#5fb3d6' : '#e4e4e4'} stroke={b.water ? '#3b8bb0' : '#9a9a9a'} strokeWidth="3" />
         {!b.water && <path d="M-16 -16 L16 14" stroke="#c0392b" strokeWidth="5" strokeLinecap="round" />}
       </g>
       {/* La planta triste se dobla hacia un costado. */}
-      <motion.g initial={false} animate={{ rotate: tested && !well ? 42 : 0 }} transition={{ duration: 1.3 }} style={{ transformOrigin: `100px ${top}px` }}>
+      <motion.g initial={false} animate={{ rotate: tested && !well ? 42 : 0 }} transition={{ duration: 1.3 }} style={{ originY: 1 }}>
         <motion.line x1="100" y1={top} x2="100" initial={false} animate={{ y2: top - stem }} transition={{ duration: 1.3 }} stroke={leaf} strokeWidth="6" strokeLinecap="round" />
         <motion.g initial={false} animate={{ y: -stem }} transition={{ duration: 1.3 }}>
           <path d={`M100 ${top + 14} q-22 -14 -28 2 q14 12 28 -2 q22 -14 28 2 q-14 12 -28 -2 Z`} fill={leaf} stroke={INK} strokeOpacity="0.25" strokeWidth="2" />
           {tested && well && (
-            <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.1 }} style={{ transformOrigin: `100px ${top}px` }}>
+            <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.1 }}>
               {[0, 72, 144, 216, 288].map((a) => (
                 <circle key={a} cx="100" cy={top - 10} r="8" fill="#f4a3b5" transform={`rotate(${a} 100 ${top})`} />
               ))}
@@ -477,7 +490,10 @@ function RampBench({ b, tested }: { b: Extract<Bench, { k: 'ramp' }>; tested: bo
   const y = 160
   const end = 76
   const { fill, grip } = FLOOR_LOOK[b.floor]
-  const stop = end + 10 + (22 + h * 0.76) * grip
+  const stop = end + 10 + (20 + h * 0.68) * grip
+  /** Altura de la rampa donde arranca el autito. */
+  const startX = 30
+  const startY = y - (h * (end - startX)) / (end - 12)
   const slope = (Math.atan2(h, end - 12) * 180) / Math.PI
   const body = b.car === 'red' ? '#e2574c' : '#3f7fd0'
   return (
@@ -489,13 +505,13 @@ function RampBench({ b, tested }: { b: Extract<Bench, { k: 'ramp' }>; tested: bo
       <path d={`M12 ${y} V${y - h} L${end} ${y} Z`} fill="#c99a6b" stroke="#96693f" strokeWidth="3" strokeLinejoin="round" />
       <motion.g
         initial={false}
-        animate={tested ? { x: [20, end - 4, stop], y: [y - h + 2, y - 3, y - 1], rotate: [slope, slope, 0] } : { x: 20, y: y - h + 2, rotate: slope }}
+        animate={tested ? { x: [startX, end, stop], y: [startY, y, y], rotate: [slope, slope, 0] } : { x: startX, y: startY, rotate: slope }}
         transition={tested ? { duration: 1.7, times: [0, 0.4, 1], ease: ['easeIn', 'easeOut'] } : { duration: 0 }}
-        style={{ transformOrigin: '0px 0px' }}
+        style={{ originX: 0.5, originY: 1 }}
       >
         <path d="M-16 -8 V-16 H-9 L-5 -25 H7 L11 -16 H17 V-8 Z" fill={body} stroke={SHADOW} strokeOpacity="0.4" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="-9" cy="-6" r="5.5" fill={SHADOW} />
-        <circle cx="10" cy="-6" r="5.5" fill={SHADOW} />
+        <circle cx="-9" cy="-5" r="5.5" fill={SHADOW} />
+        <circle cx="10" cy="-5" r="5.5" fill={SHADOW} />
       </motion.g>
     </>
   )

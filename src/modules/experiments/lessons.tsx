@@ -55,7 +55,7 @@ export const experimentLessons: Record<string, LessonDefinition> = {
     steps: [
       'Esto es un imán. Atrae algunas cosas sin tocarlas. ¿Cuáles serán?',
       'Probemos con un clavo de hierro. ¡Se pega! Al hierro el imán lo atrae.',
-      'Probemos con una media. No pasa nada, porque es de tela.',
+      'Probemos con un moño. No pasa nada, porque es de tela.',
       'Y ahora un anillo de oro. Es de metal, pero tampoco se pega. El imán no atrae todos los metales: atrae los que tienen hierro.',
       'Una cosa importante: los imanes nunca van a la boca. Si encontrás uno chiquito suelto, dáselo a un grande.',
     ],
@@ -65,7 +65,7 @@ export const experimentLessons: Record<string, LessonDefinition> = {
         size={250}
         benches={[
           { bench: { k: 'magnet', thing: 'clavo', sticks: true }, at: 1 },
-          { bench: { k: 'magnet', thing: 'media', sticks: false }, at: 2 },
+          { bench: { k: 'magnet', thing: 'mono', sticks: false }, at: 2 },
           { bench: { k: 'magnet', thing: 'anillo', sticks: false }, at: 3 },
         ]}
         caption={[null, 'Hierro: se pega', 'Tela: no se pega', 'Oro: no se pega', '🧲 Los imanes no van a la boca'][step]}
