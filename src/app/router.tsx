@@ -2,6 +2,7 @@ import { createHashRouter, Navigate } from 'react-router-dom'
 import { ActivityHost } from '../screens/ActivityHost'
 import { Exam } from '../screens/Exam'
 import { IslandMap } from '../screens/IslandMap'
+import { MeasureGuide } from '../screens/MeasureGuide'
 import { Practice } from '../screens/Practice'
 import { ProfileEdit } from '../screens/ProfileEdit'
 import { ProfileSelect } from '../screens/ProfileSelect'
@@ -24,6 +25,7 @@ export const router = createHashRouter([
       { path: '/materia/:subjectId/nivel/:stageId/prueba', element: <SkipTest /> },
       { path: '/materia/:subjectId/nivel/:stageId/ejercicios', element: <Workout /> },
       { path: '/materia/:subjectId/nivel/:stageId/examen', element: <Exam /> },
+      { path: '/cuanto-es', element: <MeasureGuide /> },
       { path: '/practica', element: <Practice /> },
     ],
   },

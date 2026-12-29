@@ -37,6 +37,7 @@ export const PALETTES: Record<string, ScenePalette> = {
   experiments: { ...base, sky: '#e2eff3', water: '#bcdde6', hillBack: '#a9d3d0', hill: '#78b6b2', hillLight: '#cde7e3', mountain: '#b6cfd6', mountainShade: '#97b7c1', tree: '#2f6f75', treeLight: '#5f9ea2', roof: '#d0825f' },
   'add-sub': base,
   'mult-share': { ...base, hillBack: '#cfc8e8', hill: '#b2a6dc', hillLight: '#e3ddf4', tree: '#5b5a9a', treeLight: '#8a86c4' },
+  measures: { ...base, water: '#c8e0e6', hillBack: '#f1d9a6', hill: '#e2b973', hillLight: '#f8ebc4', tree: '#4f8a63', treeLight: '#83b27a' },
 }
 
 export const INK = '#2f5d46'

@@ -7,7 +7,8 @@ import { buildMathPractice, firstWrongColumn, type MathPracticeData } from '../s
 import { createRng } from '../src/core/exercise/rng'
 
 const id = 'add-small'
-const levels = mathIslands.flatMap((i) => i.levels.map((l) => l.id))
+/** La isla de Medidas tiene sus propios ejercicios: ver measures.test.ts. */
+const levels = mathIslands.filter((i) => i.id !== 'measures').flatMap((i) => i.levels.map((l) => l.id))
 const exam = (right: number, conceptRight = true): ExamAnswer[] =>
   Array.from({ length: EXAM_SIZE }, (_, i) => ({ correct: i < right, conceptual: conceptRight ? i < 2 : i >= right }))
 

@@ -36,6 +36,8 @@ export interface Island {
   order: number
   title: string
   theme: { sky: string; sand: string; emoji: string }
+  /** Primera parada del mapa, siempre abierta y sin estrellas (taller, rincón de consulta). */
+  corner?: { id: string; title: string; intro: string; to: string }
   levels: StageDefinition[]
 }
 

@@ -178,7 +178,7 @@ describe('progreso de la misión', () => {
 })
 
 describe('contenido de cada nivel', () => {
-  const levels = mathIslands.flatMap((i) => i.levels.map((l) => l.id))
+  const levels = mathIslands.filter((i) => i.id !== 'measures').flatMap((i) => i.levels.map((l) => l.id))
 
   it.each(levels)('%s tiene al menos 3 preguntas con una opción correcta', (id) => {
     const bank = mathConcepts[id]
