@@ -6,6 +6,7 @@ import { useSpeak } from '../app/useSpeak'
 import type { ConceptQuestion } from '../core/subjects/types'
 import { phrase } from '../services/voice/phrases'
 import { AutoAdvanceBar } from './AutoAdvanceBar'
+import { Bilingual } from './Bilingual'
 import { SpeakButton } from './SpeakButton'
 
 interface Props {
@@ -97,7 +98,9 @@ export function ConceptCard({ question, mode, onAnswered, onNext }: Props) {
               🔊
             </button>
           )}
-          <p className="text-3xl font-black leading-tight text-ink">{question.question}</p>
+          <p className="text-3xl font-black leading-tight text-ink">
+            <Bilingual>{question.question}</Bilingual>
+          </p>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center">{Visual ? <Visual solved={solved} /> : <span className="text-8xl">🤔</span>}</div>
         <div className="grid grid-cols-3 gap-4">
@@ -116,7 +119,9 @@ export function ConceptCard({ question, mode, onAnswered, onNext }: Props) {
                 }`}
               >
                 {isRight && <span aria-hidden>✓</span>}
-                {o.label}
+                <span>
+                  <Bilingual>{o.label}</Bilingual>
+                </span>
               </motion.button>
             )
           })}
@@ -128,7 +133,7 @@ export function ConceptCard({ question, mode, onAnswered, onNext }: Props) {
                 💡 Ayuda
               </button>
             )}
-            {solved && <p className="text-center text-2xl font-extrabold leading-snug text-forest">{message}</p>}
+            {solved && <p className="text-center text-2xl font-extrabold leading-snug text-forest"><Bilingual>{message}</Bilingual></p>}
             {state === 'right' && spoken && (
               <div className="w-full max-w-2xl">
                 <AutoAdvanceBar durationMs={current?.preferences.autoAdvanceMs ?? 3500} onAdvance={() => onNext?.()} />

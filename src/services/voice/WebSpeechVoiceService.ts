@@ -1,6 +1,7 @@
 import type { SpokenText } from '../../core/exercise/types'
-import { pickVoice, rankSpanishVoices } from './pickVoice'
-import { shapeSpeech } from './prosody'
+import { speakableParts } from './language'
+import { pickEnglishVoice, pickVoice, rankSpanishVoices } from './pickVoice'
+import { shapeEnglish, shapeSpeech } from './prosody'
 import type { IVoiceService, SpeakOptions, VoiceOption } from './types'
 
 const VOLUME_KEY = 'isla.volume'
@@ -43,7 +44,15 @@ export class WebSpeechVoiceService implements IVoiceService {
   }
 
   listSpanishVoices(): VoiceOption[] {
-    return rankSpanishVoices(this.raw().map((v) => ({ uri: v.voiceURI, name: v.name, lang: v.lang })))
+    return rankSpanishVoices(this.options())
+  }
+
+  get hasEnglish() {
+    return !!pickEnglishVoice(this.options())
+  }
+
+  private options(): VoiceOption[] {
+    return this.raw().map((v) => ({ uri: v.voiceURI, name: v.name, lang: v.lang }))
   }
 
   onVoicesChanged(cb: () => void) {
@@ -63,8 +72,15 @@ export class WebSpeechVoiceService implements IVoiceService {
     if (this._volume === 0) return new Promise((r) => window.setTimeout(r, Math.min(2500, content.length * 40)))
 
     const choice = pickVoice(this.listSpanishVoices(), opts.voiceURI)
-    const voice = this.raw().find((v) => v.voiceURI === choice?.uri)
-    const phrases = shapeSpeech(content, baseRate)
+    const spanish = this.raw().find((v) => v.voiceURI === choice?.uri)
+    const englishURI = pickEnglishVoice(this.options())?.uri
+    const english = this.raw().find((v) => v.voiceURI === englishURI)
+    const phrases = speakableParts(content).flatMap((part) =>
+      part.lang === 'en'
+        ? [{ ...shapeEnglish(part.text, baseRate), voice: english, lang: english?.lang ?? 'en-US' }]
+        : shapeSpeech(part.text, baseRate).map((p) => ({ ...p, voice: spanish, lang: spanish?.lang ?? 'es-AR' })),
+    )
+    if (!phrases.length) return Promise.resolve()
 
     return new Promise((resolve) => {
       // Chrome en Android a veces no dispara onend: tope de seguridad según el largo.
@@ -75,8 +91,8 @@ export class WebSpeechVoiceService implements IVoiceService {
       }
       phrases.forEach((p, i) => {
         const u = new SpeechSynthesisUtterance(p.text)
-        if (voice) u.voice = voice
-        u.lang = voice?.lang ?? 'es-AR'
+        if (p.voice) u.voice = p.voice
+        u.lang = p.lang
         u.rate = p.rate
         u.pitch = p.pitch
         u.volume = this._volume

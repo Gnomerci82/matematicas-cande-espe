@@ -4,6 +4,7 @@ import { createProfile, defaultPreferencesForAge } from '../core/profile/factory
 import type { AvatarConfig, ChildProfile } from '../core/profile/types'
 import { useProfiles } from '../app/profiles'
 import { useServices } from '../app/services'
+import { en } from '../services/voice/language'
 import type { VoiceOption } from '../services/voice/types'
 import { AVATAR_COLORS, Avatar, CHARACTERS } from '../ui/Avatar'
 import { useVolume } from '../ui/VolumeButton'
@@ -176,6 +177,12 @@ export function ProfileEdit() {
             >
               🔊 Probar voz
             </button>
+            <button onClick={() => void voice.speak(`En inglés, gato se dice ${en('cat')}. ${en('I like cats!')}`, { rate: prefs.speechRate, voiceURI: prefs.voiceURI })} className="h-14 self-start rounded-2xl bg-sun px-5 text-lg font-bold">
+              🔊 Probar voz en inglés
+            </button>
+            {voice.supported && voices.length > 0 && !voice.hasEnglish && (
+              <p className="text-orange-700">No encontramos una voz en inglés. En la tablet: Ajustes → Texto a voz → Google → Instalar datos de voz → Inglés.</p>
+            )}
           </fieldset>
 
           <div className="flex gap-4 pb-6">

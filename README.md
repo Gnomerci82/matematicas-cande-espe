@@ -1,7 +1,7 @@
 # Isla de las Ideas
 
-App educativa (PWA) para tablets Android en horizontal. Módulos activos: Matemática y Lógica.
-Próximamente: Lectura, Inglés y Experimentos.
+App educativa (PWA) para tablets Android en horizontal. Módulos activos: Matemática, Lógica e Inglés.
+Próximamente: Lectura y Experimentos.
 
 ## Desarrollo
 
@@ -16,6 +16,7 @@ npm run build   # compilación de producción en dist/
 
 - `src/core`: lógica sin React (perfiles, materias, misión, tutor, ejercicios).
 - `src/services`: implementaciones intercambiables (`storage`, `voice`).
+- Las palabras en inglés dentro de un texto van con `en('cat')` (`src/services/voice/language.ts`): así se leen con voz inglesa.
 - `src/modules/<materia>`: cada materia se registra en `src/core/subjects/registry.ts`.
 - `src/ui`: componentes táctiles reutilizables (teclado, voz, Esperar/Seguir, arrastrar o tocar).
 - `src/screens`: pantallas de la app.
