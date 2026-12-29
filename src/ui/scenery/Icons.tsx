@@ -65,6 +65,78 @@ export function StageIcon({ id, size = 84 }: { id: string; size?: number }) {
         </g>
       )
       break
+    case 'logic-odd':
+      body = (
+        <g>
+          <circle cx="24" cy="26" r="12" fill={C.blue} />
+          <circle cx="56" cy="26" r="12" fill={C.blue} />
+          <circle cx="24" cy="56" r="12" fill={C.blue} />
+          <path d="M56 42 l4 8.5 9 1 -6.7 6.2 1.9 9 -8.2 -4.6 -8.2 4.6 1.9 -9 -6.7 -6.2 9 -1z" fill={C.peach} />
+        </g>
+      )
+      break
+    case 'logic-patterns':
+      body = (
+        <g>
+          <path d="M6 40 H74" stroke={C.sand} strokeWidth="4" strokeLinecap="round" />
+          <circle cx="12" cy="40" r="8" fill={C.peach} />
+          <rect x="22" y="32" width="16" height="16" rx="3" fill={C.lilac} />
+          <circle cx="48" cy="40" r="8" fill={C.peach} />
+          <rect x="59" y="31" width="18" height="18" rx="4" fill="#fffdf7" stroke={C.ink} strokeWidth="2" strokeDasharray="3 3" />
+          <text x="68" y="46" fontSize="14" fontWeight="900" fill={C.ink} textAnchor="middle">?</text>
+        </g>
+      )
+      break
+    case 'logic-grid':
+      body = (
+        <g>
+          <rect x="12" y="12" width="56" height="56" rx="6" fill="#f4ecd8" stroke={C.sand} strokeWidth="2" />
+          <path d="M40 12 V68 M12 40 H68" stroke={C.sand} strokeWidth="2" />
+          <circle cx="26" cy="26" r="8" fill={C.peach} />
+          <rect x="46" y="18" width="16" height="16" rx="3" fill={C.peach} />
+          <circle cx="26" cy="54" r="8" fill={C.blue} />
+          <text x="54" y="61" fontSize="18" fontWeight="900" fill={C.ink} textAnchor="middle">?</text>
+        </g>
+      )
+      break
+    case 'logic-groups':
+      body = (
+        <g>
+          <rect x="6" y="20" width="32" height="42" rx="7" fill="#f4ecd8" stroke={C.sand} strokeWidth="2" />
+          <rect x="42" y="20" width="32" height="42" rx="7" fill="#e3f0d8" stroke={C.ink} strokeWidth="2" />
+          <circle cx="16" cy="32" r="6" fill={C.blue} />
+          <circle cx="28" cy="41" r="6" fill={C.peach} />
+          <circle cx="16" cy="51" r="6" fill={C.blue} />
+          <circle cx="52" cy="32" r="6" fill={C.blue} />
+          <circle cx="64" cy="41" r="6" fill={C.blue} />
+          <circle cx="52" cy="51" r="6" fill={C.blue} />
+        </g>
+      )
+      break
+    case 'logic-order':
+      body = (
+        <g>
+          <rect x="8" y="16" width="18" height="52" rx="9" fill={C.lilac} />
+          <rect x="31" y="30" width="18" height="38" rx="9" fill={C.peach} />
+          <rect x="54" y="44" width="18" height="24" rx="9" fill={C.blue} />
+          {[[17, 28], [40, 42], [63, 55]].map(([x, y]) => (
+            <g key={x} fill={C.ink}>
+              <circle cx={x - 4} cy={y} r="1.8" />
+              <circle cx={x + 4} cy={y} r="1.8" />
+            </g>
+          ))}
+        </g>
+      )
+      break
+    case 'logic-mystery':
+      body = (
+        <g>
+          <circle cx="34" cy="34" r="22" fill="#f4ecd8" stroke={C.ink} strokeWidth="4" />
+          <path d="M50 50 L66 66" stroke={C.ink} strokeWidth="7" strokeLinecap="round" />
+          <text x="34" y="44" fontSize="28" fontWeight="900" fill={C.lilac} textAnchor="middle">?</text>
+        </g>
+      )
+      break
     case 'add-small':
       body = (
         <g>

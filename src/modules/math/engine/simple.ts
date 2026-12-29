@@ -51,7 +51,4 @@ export function generatePlaceValue(seed: number, _d: Difficulty, tier = 0, avoid
   throw new Error('No se pudo generar')
 }
 
-/** Nivel de dificultad según aciertos sin ayuda ya logrados en el nivel. */
-export function tierFromIndependent(count: number): number {
-  return count < 3 ? 0 : count < 6 ? 1 : 2
-}
+export { tierFromIndependent } from '../../../core/mission/progress'

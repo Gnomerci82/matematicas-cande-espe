@@ -40,7 +40,7 @@ function useDragOrTap() {
 }
 
 /** El lugar que está debajo del dedo, sin contar el objeto que se arrastra. */
-function zoneAt(x: number, y: number, dragged: Element | null): string | null {
+export function zoneAt(x: number, y: number, dragged: Element | null): string | null {
   for (const el of document.elementsFromPoint(x, y)) {
     if (dragged?.contains(el)) continue
     const zone = (el as HTMLElement).closest?.('[data-dropzone]') as HTMLElement | null

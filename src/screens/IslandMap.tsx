@@ -81,7 +81,7 @@ function roadPath(pts: { x: number; y: number }[]) {
 }
 
 function IslandRoadMap({ island, stations, onStation, onExtra }: { island: Island; stations: Station[]; onStation(s: Station): void; onExtra(e: Extra): void }) {
-  const p = PALETTES[island.id] ?? PALETTES.math
+  const p = PALETTES[island.id] ?? PALETTES[island.subjectId] ?? PALETTES.math
   const pts = stationPoints(stations.length)
   const rows = Math.ceil(stations.length / COLS)
   const H = PAD_TOP + (rows - 1) * ROW_H + 255

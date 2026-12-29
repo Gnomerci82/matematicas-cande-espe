@@ -23,6 +23,11 @@ export function needsEasier(m: MissionState) {
   return m.assistedSinceLastIndependent >= 3
 }
 
+/** Nivel de dificultad según aciertos sin ayuda ya logrados en el nivel. */
+export function tierFromIndependent(count: number): number {
+  return count < 3 ? 0 : count < 6 ? 1 : 2
+}
+
 /**
  * Un nivel está abierto si se completaron los anteriores, si ya se jugó alguna vez
  * o si se completó uno posterior (con la prueba de salto).
