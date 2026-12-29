@@ -155,6 +155,70 @@ export function StageIcon({ id, size = 84 }: { id: string; size?: number }) {
         </g>
       )
       break
+    case 'cuanto-es':
+      body = (
+        <g>
+          <circle cx="40" cy="38" r="28" fill="#f4ecd8" stroke={C.sand} strokeWidth="3" />
+          <text x="40" y="53" fontSize="42" fontWeight="900" fill={C.ink} textAnchor="middle">?</text>
+        </g>
+      )
+      break
+    case 'time-feel':
+      body = (
+        <g>
+          <path d="M22 10 H58 M22 68 H58" stroke="#b9925f" strokeWidth="6" strokeLinecap="round" />
+          <path d="M26 13 H54 Q54 30 43 39 Q54 48 54 65 H26 Q26 48 37 39 Q26 30 26 13 Z" fill="#eef6f7" stroke={C.blue} strokeWidth="2.5" />
+          <path d="M31 24 H49 Q46 31 40 36 Q34 31 31 24 Z M29 63 Q32 52 40 50 Q48 52 51 63 Z" fill={C.peach} />
+        </g>
+      )
+      break
+    case 'time-clock':
+      body = (
+        <g>
+          <circle cx="40" cy="39" r="28" fill="#fffdf7" stroke={C.peach} strokeWidth="5" />
+          {[0, 90, 180, 270].map((a) => (
+            <line key={a} x1="40" y1="16" x2="40" y2="21" stroke={C.ink} strokeWidth="2.5" transform={`rotate(${a} 40 39)`} />
+          ))}
+          <path d="M40 39 V22" stroke="#5f9ba8" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M40 39 L52 45" stroke="#d08a64" strokeWidth="5" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'weight':
+      body = (
+        <g>
+          <path d="M37 18 H43 L45 64 H35 Z" fill={C.cube} />
+          <path d="M26 68 Q28 60 40 60 Q52 60 54 68 Z" fill="#b9925f" />
+          <path d="M12 18 H68" stroke="#b9925f" strokeWidth="4" strokeLinecap="round" />
+          <path d="M14 18 L5 42 M14 18 L23 42 M66 18 L57 42 M66 18 L75 42" stroke="#b9925f" strokeWidth="1.5" />
+          <path d="M3 42 H25 Q22 51 14 51 Q6 51 3 42 Z M55 42 H77 Q74 51 66 51 Q58 51 55 42 Z" fill={C.sand} />
+          <circle cx="14" cy="36" r="6" fill={C.red} />
+          <path d="M61 42 L63 32 H69 L71 42 Z" fill="#8fa0ad" />
+        </g>
+      )
+      break
+    case 'length':
+      body = (
+        <g transform="rotate(-12 40 40)">
+          <path d="M10 22 H56 L68 28 L56 34 H10 Z" fill="#f6d58e" stroke="#d9a21f" strokeWidth="1.5" />
+          <rect x="4" y="22" width="9" height="12" rx="3" fill={C.red} />
+          <rect x="4" y="42" width="72" height="20" rx="3" fill="#fdeab8" stroke="#d9b56a" strokeWidth="2" />
+          {Array.from({ length: 9 }, (_, i) => (
+            <line key={i} x1={8 + i * 8} x2={8 + i * 8} y1="42" y2={i % 2 ? 49 : 54} stroke={C.ink} strokeWidth="1.8" />
+          ))}
+        </g>
+      )
+      break
+    case 'capacity':
+      body = (
+        <g>
+          <path d="M54 26 Q72 26 70 42 Q68 55 53 53" fill="none" stroke="#7ba6bb" strokeWidth="4.5" />
+          <path d="M16 12 H56 L53 68 H21 Z" fill="#eef7f9" stroke="#7ba6bb" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M18 28 H55 L52.5 66 H22.5 Z" fill="#9fd0e0" />
+          <path d="M19 38 H32 M20 50 H32" stroke="#fff" strokeWidth="2.5" />
+        </g>
+      )
+      break
     default:
       body = <circle cx="40" cy="40" r="20" fill={C.sand} />
   }

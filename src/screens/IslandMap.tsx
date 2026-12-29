@@ -86,7 +86,7 @@ function IslandRoadMap({ island, stations, onStation, onExtra }: { island: Islan
   const rows = Math.ceil(stations.length / COLS)
   const H = PAD_TOP + (rows - 1) * ROW_H + 255
   const d = roadPath(pts)
-  const firstLevel = stations.findIndex((s) => s.id !== 'taller' && s.open && !s.finished)
+  const firstLevel = stations.findIndex((s) => !s.to && s.open && !s.finished)
   const current = firstLevel >= 0 ? firstLevel : stations.findIndex((s) => s.open && s.stars < 5)
   const trees = [
     [60, 215], [945, 200], [60, 560], [945, 530], [335, 330], [665, 330], [335, 660], [665, 660], [60, 880], [945, 860],
@@ -153,7 +153,7 @@ function IslandRoadMap({ island, stations, onStation, onExtra }: { island: Islan
             <span className={`mt-1 whitespace-nowrap rounded-xl px-3 py-1 text-xl font-extrabold ${isCurrent ? 'bg-[#fff3cf]' : 'bg-paper/85'} text-ink`}>
               {s.title}
             </span>
-            <Stars filled={s.stars} />
+            {!s.to && <Stars filled={s.stars} />}
           </motion.button>
         )
       })}
@@ -227,9 +227,7 @@ export function IslandMap() {
   const progress = current?.progress[subject.id]
 
   const stations: Station[] = [
-    ...(islandIdx === 0
-      ? [{ id: 'taller', title: 'Taller de práctica', intro: 'Contamos frutas en la canasta.', available: true, open: true, stars: 0, to: '/practica' }]
-      : []),
+    ...(island.corner ? [{ ...island.corner, available: true, open: true, stars: 0 }] : []),
     ...island.levels.map((l) => ({
       id: l.id,
       title: l.title,
