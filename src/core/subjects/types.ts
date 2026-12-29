@@ -70,6 +70,31 @@ export interface SkipExerciseProps {
   onAnswer(correct: boolean): void
 }
 
+/** Un ejercicio ya generado para "Ejercicios" o "Prueba". `data` solo lo entiende la materia. */
+export interface PracticeItem {
+  id: string
+  /** Cuenta resuelta, para el repaso del final: "27 + 15 = 42". */
+  solution: string
+  data: unknown
+}
+
+export interface PracticeExerciseProps {
+  stage: StageDefinition
+  item: PracticeItem
+  /** 'workout': con pistas y festejo. 'exam': sin ayuda y sin avisar si estuvo bien. */
+  mode: 'workout' | 'exam'
+  /** Se llama una sola vez, apenas queda resuelto. */
+  onAnswered(alone: boolean): void
+  /** Pasar al siguiente (solo en modo 'workout'). */
+  onNext?(): void
+}
+
+export interface PracticeSet {
+  /** Genera ejercicios variados, de fáciles a difíciles, sin repetir seguido. */
+  build(stageId: string, age: number, mode: 'workout' | 'exam', count: number): PracticeItem[]
+  Exercise: ComponentType<PracticeExerciseProps>
+}
+
 /** Explicación paso a paso que se muestra antes de practicar un nivel. */
 export interface LessonDefinition {
   title: string
@@ -88,6 +113,7 @@ export interface SubjectModule {
   lessons?: Record<string, LessonDefinition>
   concepts?: Record<string, ConceptQuestion[]>
   SkipExercise?: ComponentType<SkipExerciseProps>
+  practice?: PracticeSet
 }
 
 export const DEFAULT_MISSION: MissionRules = { requiredIndependent: 5, requiredConceptual: 1 }

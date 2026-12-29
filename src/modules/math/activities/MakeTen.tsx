@@ -27,7 +27,7 @@ export function MakeTen({ stage, onAdvance }: ActivityProps) {
   return <TenFrameBoard key={ex.id} ex={ex} intro={intro} onNext={next} kit={kit} />
 }
 
-function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro: string | null; onNext(a: boolean): void; kit: ReturnType<typeof useActivityKit> }) {
+export function TenFrameBoard({ ex, intro, onNext, kit }: { ex: MakeTenExercise; intro: string | null; onNext(a: boolean): void; kit: ReturnType<typeof useActivityKit> }) {
   const [added, setAdded] = useState(0)
   const [typed, setTyped] = useState('')
   const [mistakes, setMistakes] = useState(0)

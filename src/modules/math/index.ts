@@ -9,6 +9,8 @@ import { VerticalSubtraction } from './activities/VerticalSubtraction'
 import { mathConcepts } from './concepts'
 import { mathIslands } from './islands'
 import { mathLessons } from './lessons'
+import { MathPracticeExercise } from './practice'
+import { buildMathPractice } from './practiceSet'
 import { MathSkipExercise } from './skipTest'
 
 export const mathModule: SubjectModule = {
@@ -21,6 +23,7 @@ export const mathModule: SubjectModule = {
   lessons: mathLessons,
   concepts: mathConcepts,
   SkipExercise: MathSkipExercise,
+  practice: { build: buildMathPractice, Exercise: MathPracticeExercise },
   activities: {
     'add-small': AddSmall,
     'make-ten': MakeTen,

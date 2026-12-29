@@ -20,10 +20,10 @@ export function AddSmall({ stage, onAdvance }: ActivityProps) {
       setIntro(null)
     }
   }
-  return <Board key={ex.id} ex={ex} intro={intro} kit={kit} onNext={next} />
+  return <AddSmallBoard key={ex.id} ex={ex} intro={intro} kit={kit} onNext={next} />
 }
 
-function Board({ ex, intro, kit, onNext }: { ex: AddSmallExercise; intro: string | null; kit: ReturnType<typeof useActivityKit>; onNext(a: boolean): void }) {
+export function AddSmallBoard({ ex, intro, kit, onNext }: { ex: AddSmallExercise; intro: string | null; kit: ReturnType<typeof useActivityKit>; onNext(a: boolean): void }) {
   const [joined, setJoined] = useState(false)
   const [count, setCount] = useState(0)
   const items = [...Array.from({ length: ex.a }, (_, i) => ({ id: `a${i}`, owner: 0 as const })), ...Array.from({ length: ex.b }, (_, i) => ({ id: `b${i}`, owner: 1 as const }))]

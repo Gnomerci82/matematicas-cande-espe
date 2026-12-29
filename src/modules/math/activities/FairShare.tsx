@@ -48,7 +48,7 @@ interface BoardProps {
 
 const PILE = 'pile'
 
-function ShareBoard({ ex, intro, guided, kit, onNext }: BoardProps) {
+export function ShareBoard({ ex, intro, guided, kit, onNext }: BoardProps) {
   const many = `${ex.thing}s`
   const start = (): Placement => ({ pile: Array.from({ length: ex.total }, (_, i) => `${ex.id}-${i}`), baskets: Array.from({ length: ex.baskets }, () => []) })
   const [placed, setPlaced] = useState<Placement>(start)

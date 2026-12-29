@@ -40,6 +40,26 @@ export interface AttemptRecord {
   at: string
 }
 
+/** Parada "Ejercicios" de un nivel. */
+export interface WorkoutRecord {
+  /** Hechos en la tanda actual (0 a 20). */
+  done: number
+  /** De esos, cuántos salieron sin ayuda. */
+  alone: number
+  /** Tandas completas. */
+  rounds: number
+}
+
+/** Parada "Prueba" de un nivel. */
+export interface ExamRecord {
+  attempts: number
+  lastCorrect: number
+  total: number
+  /** Alguna vez la aprobó. */
+  passed: boolean
+  at: string
+}
+
 export interface SubjectProgress {
   unlockedStageIds: string[]
   completedStageIds: string[]
@@ -49,6 +69,8 @@ export interface SubjectProgress {
   history: AttemptRecord[]
   /** Niveles cuya explicación ya se vio (se muestra sola la primera vez). */
   lessonsSeen?: string[]
+  workouts?: Record<string, WorkoutRecord>
+  exams?: Record<string, ExamRecord>
 }
 
 export interface ChildProfile {

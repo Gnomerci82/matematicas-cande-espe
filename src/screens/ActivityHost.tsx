@@ -130,6 +130,7 @@ function StageSession({ subject, island, stage }: { subject: SubjectModule; isla
             next={next?.title}
             onNext={() => next && navigate(`${back}/nivel/${next.id}`)}
             onMap={() => navigate(map)}
+            onWorkout={subject.practice ? () => navigate(`${back}/nivel/${stage.id}/ejercicios`) : undefined}
           />
         ) : view.kind === 'concept' ? (
           <ConceptCard key={`${view.question.id}-${round}`} question={view.question} mode="mission" onAnswered={(ok) => answerConcept(view.question, ok)} onNext={afterConcept} />
