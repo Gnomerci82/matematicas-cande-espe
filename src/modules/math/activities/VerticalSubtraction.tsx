@@ -56,7 +56,7 @@ export function VerticalSubtraction({ stage, guideFirst, onAdvance }: ActivityPr
   return <SubtractionBoard key={ex.id} ex={ex} intro={intro} guided={guided} kit={kit} onNext={next} />
 }
 
-function SubtractionBoard({
+export function SubtractionBoard({
   ex,
   intro,
   guided,

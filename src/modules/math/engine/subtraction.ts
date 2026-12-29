@@ -21,8 +21,9 @@ export function planSubtraction(a: number, b: number, digits: number): SubColumn
 /**
  * Resta con "pido prestado": las unidades siempre piden prestado, y es el único canje
  * (sin ceros arriba que obliguen a pedir dos veces). El resultado no empieza con 0.
+ * Con `borrow` en falso las unidades alcanzan: sirve para ver si se fija antes de pedir.
  */
-export function generateSubtraction(seed: number, d: Difficulty, tier = 0, shapeOverride?: AdditionShape): VerticalSubtractionExercise {
+export function generateSubtraction(seed: number, d: Difficulty, tier = 0, shapeOverride?: AdditionShape, borrow = true): VerticalSubtractionExercise {
   const { digits, digitsB } = shapeOverride ?? shapeFor(tier, d)
   const rng = createRng(seed)
   for (let attempt = 0; attempt < 3000; attempt++) {
@@ -32,7 +33,7 @@ export function generateSubtraction(seed: number, d: Difficulty, tier = 0, shape
     const ans = a - b
     if (ans < 10 ** (digits - 1)) continue
     const cols = planSubtraction(a, b, digits)
-    if (!cols[0].borrow || cols.slice(1).some((c) => c.borrow)) continue
+    if (cols[0].borrow !== borrow || cols.slice(1).some((c) => c.borrow)) continue
     return {
       id: `sub-${seed}`,
       stageId: 'sub-borrow',

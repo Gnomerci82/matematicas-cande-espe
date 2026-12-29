@@ -37,12 +37,12 @@ export function generateSkipExercise(stageId: string, seed: number, age: number,
   }
 }
 
-const isColumns = (ex: MathExercise) => ex.kind === 'vertical-addition' || ex.kind === 'vertical-subtraction'
+export const isColumns = (ex: MathExercise) => ex.kind === 'vertical-addition' || ex.kind === 'vertical-subtraction'
 
 /** Lo que hay que escribir. */
 export const skipAnswer = (ex: MathExercise) => (ex.kind === 'fair-share' && ex.asksRemainder ? ex.remainder : ex.answer)
 
-function promptOf(ex: MathExercise) {
+export function promptOf(ex: MathExercise) {
   if (ex.kind === 'fair-share')
     return {
       text: `Repartimos ${things(ex.total, ex.thing)} en ${ex.baskets} canastas, todas con lo mismo. ${ex.asksRemainder ? '¿Cuántas sobran?' : '¿Cuántas van en cada una?'}`,
@@ -91,9 +91,30 @@ export function MathSkipExercise({ stageId, index, onAnswer }: SkipExerciseProps
   )
 }
 
-function Picture({ ex, typed }: { ex: MathExercise; typed: string }): ReactNode {
+/** Dibujo del ejercicio. Sin `drawing`, las sumas chicas y el 10 se muestran solo con números. */
+export function Picture({ ex, typed, drawing }: { ex: MathExercise; typed: string; drawing?: boolean }): ReactNode {
   switch (ex.kind) {
     case 'add-small':
+      if (drawing)
+        return (
+          <div className="flex items-center gap-6">
+            {([ex.a, ex.b] as const).map((n, owner) => (
+              <div key={owner} className="flex items-center gap-6">
+                {owner === 1 && <span className="text-6xl font-black">+</span>}
+                <div className="flex flex-col items-center gap-3">
+                  <div className={`flex max-w-[250px] flex-wrap justify-center gap-2 rounded-[2rem] p-5 ${owner === 0 ? 'bg-[#fbe6d8]' : 'bg-[#ddeef1]'}`}>
+                    {Array.from({ length: n }, (_, i) => (
+                      <Cube key={i} owner={owner as 0 | 1} size={48} />
+                    ))}
+                  </div>
+                  <span className="text-6xl font-black" style={{ color: owner === 0 ? COLORS.a : COLORS.b }}>
+                    {n}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
       return (
         <div className="flex items-center gap-6 text-7xl font-black">
           <span style={{ color: COLORS.a }}>{ex.a}</span>
@@ -103,6 +124,15 @@ function Picture({ ex, typed }: { ex: MathExercise; typed: string }): ReactNode 
         </div>
       )
     case 'make-ten':
+      if (drawing === false)
+        return (
+          <div className="flex items-center gap-6 text-7xl font-black">
+            <span style={{ color: COLORS.a }}>{ex.given}</span>
+            <span>+</span>
+            <span className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-dashed border-peach bg-paper">{typed || '?'}</span>
+            <span>= 10</span>
+          </div>
+        )
       return (
         <div className="grid grid-cols-5 gap-3 rounded-[2rem] border-4 border-[#e7d3ab] bg-[#fbf3e0] p-5">
           {Array.from({ length: 10 }, (_, i) => (

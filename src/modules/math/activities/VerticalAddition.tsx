@@ -67,7 +67,7 @@ export function VerticalAddition({ stage, guideFirst, onAdvance }: ActivityProps
   return <AdditionBoard key={exercise.id} exercise={exercise} intro={intro} guided={guided} onNext={next} kit={kit} />
 }
 
-function AdditionBoard({
+export function AdditionBoard({
   exercise: ex,
   intro,
   guided,

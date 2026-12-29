@@ -31,7 +31,7 @@ interface BoardProps {
   onNext(assisted: boolean): void
 }
 
-function GroupsBoard({ ex, intro, guided, kit, onNext }: BoardProps) {
+export function GroupsBoard({ ex, intro, guided, kit, onNext }: BoardProps) {
   /** Platos ya sumados: cada uno agrega un término a la cuenta. */
   const [added, setAdded] = useState<number[]>([])
   const [totals, setTotals] = useState(guided)

@@ -3,9 +3,9 @@ import { Celebration } from './Celebration'
 import { TurtleMeter } from './TurtleMeter'
 
 /** La tortuga llegó a la bandera: nivel completo y se propone el siguiente. */
-export function StageComplete({ title, name, total, next, onNext, onMap }: { title: string; name: string; total: number; next?: string; onNext(): void; onMap(): void }) {
+export function StageComplete({ title, name, total, next, onNext, onMap, onWorkout }: { title: string; name: string; total: number; next?: string; onNext(): void; onMap(): void; onWorkout?(): void }) {
   const cheer = `¡Lo lograste${name ? `, ${name}` : ''}!`
-  const nextText = next ? `La próxima parada es: ${next}.` : '¡Terminaste todas las paradas de esta isla!'
+  const nextText = onWorkout ? 'Ahora vienen los ejercicios de esta parada.' : next ? `La próxima parada es: ${next}.` : '¡Terminaste todas las paradas de esta isla!'
   useAutoSpeak(`${cheer} La tortuga llegó a la meta. ${nextText}`)
   return (
     <div className="h-full px-6 pb-5">
@@ -20,7 +20,12 @@ export function StageComplete({ title, name, total, next, onNext, onMap }: { tit
           <button onClick={onMap} className="card-paper h-20 px-8 text-2xl font-extrabold text-ink">
             🗺️ Ver el mapa
           </button>
-          {next && (
+          {onWorkout && (
+            <button onClick={onWorkout} className="btn-3d h-20 rounded-2xl bg-forest px-8 text-2xl font-black text-white">
+              ✏️ Hacer ejercicios ▶
+            </button>
+          )}
+          {!onWorkout && next && (
             <button onClick={onNext} className="btn-3d h-20 rounded-2xl bg-forest px-8 text-2xl font-black text-white">
               Seguir ▶
             </button>

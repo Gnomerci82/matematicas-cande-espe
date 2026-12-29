@@ -5,7 +5,9 @@ import { useProfiles } from '../app/profiles'
 import { useAutoSpeak, useSpeak } from '../app/useSpeak'
 import { getSubject } from '../core/subjects/registry'
 import { currentIslandIndex, isCompleted, isUnlocked, missionOf } from '../core/mission/progress'
+import { examPassed, isExamOpen, isWorkoutOpen, WORKOUT_SIZE, workoutFinished, workoutOf } from '../core/practice/progress'
 import type { Island } from '../core/subjects/types'
+import type { SubjectProgress } from '../core/profile/types'
 import { StageIcon, Stars } from '../ui/scenery/Icons'
 import { PALETTES } from '../ui/scenery/palettes'
 import { Tree, TurtleMascot } from '../ui/scenery/IslandScene'
@@ -22,13 +24,33 @@ interface Station {
   open: boolean
   stars: number
   to?: string
+  /** Las dos paradas que siguen a las estrellas. */
+  after?: Extra[]
+  /** Ya no queda nada pendiente acá. */
+  finished?: boolean
+}
+
+interface Extra {
+  kind: 'ejercicios' | 'examen'
+  label: string
+  icon: string
+  open: boolean
+  done: boolean
+  to: string
+  /** Qué decir si todavía está cerrada. */
+  closed: string
 }
 
 const W = 1000
-const ROW_H = 250
+const ROW_H = 330
 const COLS = 3
 const PAD_X = 170
 const PAD_TOP = 120
+
+/** Distancia desde la parada hasta Ejercicios y Prueba. */
+const EXTRA_Y = 128
+/** En los costados se corren hacia el centro para no tapar la curva del camino. */
+const extraX = (x: number) => (x > W * 0.6 ? x - 34 : x < W * 0.4 ? x + 34 : x)
 
 function stationPoints(n: number) {
   return Array.from({ length: n }, (_, i) => {
@@ -58,16 +80,16 @@ function roadPath(pts: { x: number; y: number }[]) {
   return d
 }
 
-function IslandRoadMap({ island, stations, onStation }: { island: Island; stations: Station[]; onStation(s: Station): void }) {
+function IslandRoadMap({ island, stations, onStation, onExtra }: { island: Island; stations: Station[]; onStation(s: Station): void; onExtra(e: Extra): void }) {
   const p = PALETTES[island.id] ?? PALETTES.math
   const pts = stationPoints(stations.length)
   const rows = Math.ceil(stations.length / COLS)
-  const H = PAD_TOP + (rows - 1) * ROW_H + 170
+  const H = PAD_TOP + (rows - 1) * ROW_H + 255
   const d = roadPath(pts)
-  const firstLevel = stations.findIndex((s) => s.id !== 'taller' && s.open && s.stars < 5)
+  const firstLevel = stations.findIndex((s) => s.id !== 'taller' && s.open && !s.finished)
   const current = firstLevel >= 0 ? firstLevel : stations.findIndex((s) => s.open && s.stars < 5)
   const trees = [
-    [60, 200], [940, 160], [70, 420], [930, 430], [500, 260], [300, 330], [700, 330], [60, 640], [940, 660],
+    [60, 215], [945, 200], [60, 560], [945, 530], [335, 330], [665, 330], [335, 660], [665, 660], [60, 880], [945, 860],
   ].filter(([, y]) => y < H - 40)
 
   return (
@@ -83,7 +105,7 @@ function IslandRoadMap({ island, stations, onStation }: { island: Island; statio
         {trees.map(([x, y], i) => (
           <Tree key={i} x={x} y={y} s={1.6} p={p} kind={i % 3 === 0 ? 'round' : 'pine'} />
         ))}
-        {[[400, 200], [620, 420], [250, 470], [820, 250]].map(([x, y], i) => (
+        {[[400, 210], [640, 300], [360, 520], [640, 560]].map(([x, y], i) => (
           <path key={i} d={`M${x} ${y} l4 -10 l2 6 l4 -9`} stroke={p.treeLight} strokeWidth="2" fill="none" />
         ))}
         <path d={d} stroke="#e3c99a" strokeWidth="46" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -92,6 +114,11 @@ function IslandRoadMap({ island, stations, onStation }: { island: Island; statio
         {pts.map((pt, i) => (
           <ellipse key={i} cx={pt.x} cy={pt.y + 28} rx="80" ry="22" fill={p.hill} opacity="0.35" />
         ))}
+        {stations.map((s, i) =>
+          s.after ? (
+            <path key={s.id} d={`M${pts[i].x} ${pts[i].y + 60} Q${extraX(pts[i].x) - 64} ${pts[i].y + 90} ${extraX(pts[i].x) - 64} ${pts[i].y + EXTRA_Y} H${extraX(pts[i].x) + 64}`} stroke="#f7e8c6" strokeWidth="14" fill="none" strokeLinecap="round" />
+          ) : null,
+        )}
         {current >= 0 && <TurtleMascot x={pts[current].x - 95} y={pts[current].y + 16} s={1.6} />}
       </svg>
 
@@ -130,8 +157,53 @@ function IslandRoadMap({ island, stations, onStation }: { island: Island; statio
           </motion.button>
         )
       })}
+      {stations.map((s, i) =>
+        s.after?.map((e, k) => (
+          <button
+            key={`${s.id}-${e.kind}`}
+            onClick={() => onExtra(e)}
+            aria-label={`${e.kind === 'examen' ? 'Prueba' : 'Ejercicios'} de ${s.title}${e.done ? ', listo' : ''}`}
+            className="absolute flex w-[124px] -translate-x-1/2 flex-col items-center gap-0.5 active:scale-95"
+            style={{ left: `${((extraX(pts[i].x) + (k === 0 ? -64 : 64)) / W) * 100}%`, top: `${((pts[i].y + EXTRA_Y - 32) / H) * 100}%` }}
+          >
+            <span
+              className={`relative flex h-16 w-16 items-center justify-center rounded-full border-4 text-3xl ${e.done ? 'border-[#d9a21f] bg-[#fdeab8]' : 'border-paper bg-[#fff8e8]'} ${e.open ? '' : 'opacity-60 saturate-50'}`}
+            >
+              {e.icon}
+              {e.done && <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-forest text-base font-black text-white">✓</span>}
+              {!e.open && <span className="absolute -right-2 -top-2 text-xl">🔒</span>}
+            </span>
+            <span className="whitespace-nowrap rounded-lg bg-paper/85 px-2 text-base font-extrabold text-ink">{e.label}</span>
+          </button>
+        )),
+      )}
     </div>
   )
+}
+
+function extrasOf(progress: SubjectProgress | undefined, base: string, stageId: string): Extra[] {
+  const w = workoutOf(progress, stageId)
+  const midway = w.done > 0 && w.done < WORKOUT_SIZE
+  return [
+    {
+      kind: 'ejercicios',
+      label: midway ? `${w.done} de ${WORKOUT_SIZE}` : 'Ejercicios',
+      icon: '✏️',
+      open: isWorkoutOpen(progress, stageId),
+      done: workoutFinished(progress, stageId),
+      to: `${base}/ejercicios`,
+      closed: 'Los ejercicios se abren cuando juntes las cinco estrellas.',
+    },
+    {
+      kind: 'examen',
+      label: 'Prueba',
+      icon: '🏅',
+      open: isExamOpen(progress, stageId),
+      done: examPassed(progress, stageId),
+      to: `${base}/examen`,
+      closed: `La prueba se abre cuando termines los ${WORKOUT_SIZE} ejercicios.`,
+    },
+  ]
 }
 
 export function IslandMap() {
@@ -165,8 +237,15 @@ export function IslandMap() {
       available: l.available,
       open: isUnlocked(progress, island, l),
       stars: isCompleted(progress, l.id) ? 5 : missionOf(progress, l).independentCorrect,
+      finished: isCompleted(progress, l.id) && (!subject.practice || examPassed(progress, l.id)),
+      after: subject.practice && l.available ? extrasOf(progress, `/materia/${subject.id}/nivel/${l.id}`, l.id) : undefined,
     })),
   ]
+
+  const onExtra = (e: Extra) => {
+    if (e.open) navigate(e.to)
+    else void speak(e.closed)
+  }
 
   const onStation = (s: Station) => {
     if (s.to) {
@@ -200,7 +279,7 @@ export function IslandMap() {
       </nav>
       <div className="flex-1 overflow-y-auto px-6 pb-6">
         <div className="mx-auto max-w-[1100px]">
-          <IslandRoadMap key={island.id} island={island} stations={stations} onStation={onStation} />
+          <IslandRoadMap key={island.id} island={island} stations={stations} onStation={onStation} onExtra={onExtra} />
         </div>
       </div>
       {selected && (

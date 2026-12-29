@@ -20,10 +20,10 @@ export function PlaceValue({ stage, onAdvance }: ActivityProps) {
       setIntro(null)
     }
   }
-  return <Board key={ex.id} ex={ex} intro={intro} kit={kit} onNext={next} />
+  return <PlaceValueBoard key={ex.id} ex={ex} intro={intro} kit={kit} onNext={next} />
 }
 
-function Board({ ex, intro, kit, onNext }: { ex: PlaceValueExercise; intro: string | null; kit: ReturnType<typeof useActivityKit>; onNext(a: boolean): void }) {
+export function PlaceValueBoard({ ex, intro, kit, onNext }: { ex: PlaceValueExercise; intro: string | null; kit: ReturnType<typeof useActivityKit>; onNext(a: boolean): void }) {
   const [lit, setLit] = useState<{ tens: number; units: number }>({ tens: 0, units: 0 })
   const [showDigits, setShowDigits] = useState(false)
 
