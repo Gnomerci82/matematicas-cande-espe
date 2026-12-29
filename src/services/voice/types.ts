@@ -15,6 +15,8 @@ export interface SpeakOptions {
 export interface IVoiceService {
   readonly supported: boolean
   listSpanishVoices(): VoiceOption[]
+  /** Si la tablet tiene alguna voz en inglés instalada. */
+  readonly hasEnglish: boolean
   onVoicesChanged(cb: () => void): () => void
   speak(text: SpokenText | string, opts?: SpeakOptions): Promise<void>
   stop(): void

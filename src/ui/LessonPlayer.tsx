@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useSpeak } from '../app/useSpeak'
 import type { LessonDefinition } from '../core/subjects/types'
 import { useServices } from '../app/services'
+import { Bilingual } from './Bilingual'
 import { TurtleMascot } from './scenery/IslandScene'
 
 export type Lesson = LessonDefinition
@@ -45,7 +46,9 @@ export function LessonPlayer({ lesson, onFinish }: { lesson: Lesson; onFinish():
           className="card-paper relative flex min-h-24 flex-1 items-center px-6 py-3 text-left text-2xl font-extrabold leading-snug text-ink"
         >
           <span className="absolute -left-3 top-1/2 h-5 w-5 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-[#e9e4d4] bg-paper" />
-          {lesson.steps[step]} <span className="ml-2 text-xl">🔊</span>
+          <span>
+            <Bilingual>{lesson.steps[step]}</Bilingual> <span className="ml-2 text-xl">🔊</span>
+          </span>
         </button>
         <div className="flex flex-col gap-2">
           {step > 0 && (

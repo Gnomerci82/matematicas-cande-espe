@@ -6,6 +6,7 @@ import { pickConcept } from '../core/mission/concepts'
 import { nextStage } from '../core/mission/progress'
 import { addExam, EXAM_CONCEPTS, EXAM_SIZE, gradeExam, isExamOpen, withProgress, type ExamAnswer } from '../core/practice/progress'
 import type { ConceptQuestion, Island, StageDefinition, SubjectModule } from '../core/subjects/types'
+import { Bilingual } from '../ui/Bilingual'
 import { Celebration } from '../ui/Celebration'
 import { ConceptCard } from '../ui/ConceptCard'
 import { TurtleMascot } from '../ui/scenery/IslandScene'
@@ -160,7 +161,7 @@ function ExamResult({ name, title, answers, next, onNext, onMap, onPractice, onR
               <p className="mt-2 text-lg font-extrabold text-ink/70">Para repasar:</p>
               <ul className="mt-1 max-h-44 columns-1 overflow-y-auto text-lg font-bold">
                 {review.map((a, i) => (
-                  <li key={i}>• {a.solution}</li>
+                  <li key={i}>• <Bilingual>{a.solution}</Bilingual></li>
                 ))}
               </ul>
             </>

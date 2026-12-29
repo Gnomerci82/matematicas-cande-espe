@@ -291,6 +291,69 @@ export function StageIcon({ id, size = 84 }: { id: string; size?: number }) {
         </g>
       )
       break
+    case 'en-hello':
+      body = (
+        <g>
+          <path d="M10 12 H70 V52 H42 L30 66 V52 H10 Z" fill="#fffdf7" stroke={C.sand} strokeWidth="3" strokeLinejoin="round" />
+          <text x="40" y="38" fontSize="17" fontWeight="900" fill={C.ink} textAnchor="middle">Hello!</text>
+        </g>
+      )
+      break
+    case 'en-colors':
+      body = (
+        <g>
+          <path d="M40 12 Q68 12 70 38 Q70 50 58 48 Q48 46 50 56 Q52 66 40 66 Q12 64 11 39 Q12 13 40 12 Z" fill="#e8c99a" stroke="#b9925f" strokeWidth="2" />
+          <circle cx="28" cy="28" r="6" fill="#d9574f" />
+          <circle cx="45" cy="23" r="6" fill="#4f8fc8" />
+          <circle cx="59" cy="33" r="6" fill="#f3c648" />
+          <circle cx="23" cy="44" r="6" fill="#79b560" />
+          <circle cx="33" cy="55" r="6" fill="#a67fd1" />
+        </g>
+      )
+      break
+    case 'en-numbers':
+      body = (
+        <g>
+          <path d="M10 12 H70 V52 H42 L30 66 V52 H10 Z" fill="#fffdf7" stroke={C.sand} strokeWidth="3" strokeLinejoin="round" />
+          <circle cx="24" cy="32" r="5" fill={C.peach} />
+          <circle cx="40" cy="32" r="5" fill={C.lilac} />
+          <circle cx="56" cy="32" r="5" fill={C.blue} />
+          <text x="40" y="49" fontSize="11" fontWeight="900" fill={C.ink} textAnchor="middle">1 2 3</text>
+        </g>
+      )
+      break
+    case 'en-animals':
+      body = (
+        <g>
+          <path d="M18 34 L20 12 L34 23 H46 L60 12 L62 34 Q64 64 40 64 Q16 64 18 34 Z" fill={C.peach} />
+          <circle cx="31" cy="39" r="3.5" fill={C.ink} />
+          <circle cx="49" cy="39" r="3.5" fill={C.ink} />
+          <path d="M40 46 V50 M34 53 Q37 55 40 50 Q43 55 46 53" stroke={C.ink} strokeWidth="2" fill="none" strokeLinecap="round" />
+        </g>
+      )
+      break
+    case 'en-food':
+      body = (
+        <g>
+          <path d="M40 26 Q24 16 16 30 Q10 50 28 66 Q36 70 40 66 Q44 70 52 66 Q70 50 64 30 Q56 16 40 26 Z" fill={C.red} />
+          <path d="M40 26 Q40 16 46 10" stroke="#8a6a4f" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M44 18 Q54 8 60 16 Q52 23 44 18 Z" fill="#79b560" />
+          <path d="M40 56 C28 47 28 37 35 37 Q39 37 40 41 Q41 37 45 37 C52 37 52 47 40 56 Z" fill="#fffdf7" />
+        </g>
+      )
+      break
+    case 'en-phrases':
+      body = (
+        <g>
+          <rect x="6" y="16" width="26" height="20" rx="6" fill={C.blue} />
+          <rect x="35" y="16" width="39" height="20" rx="6" fill={C.red} />
+          <rect x="20" y="42" width="40" height="20" rx="6" fill={C.sand} />
+          <text x="19" y="31" fontSize="14" fontWeight="900" fill={C.ink} textAnchor="middle">a</text>
+          <text x="54" y="31" fontSize="14" fontWeight="900" fill={C.ink} textAnchor="middle">red</text>
+          <text x="40" y="57" fontSize="14" fontWeight="900" fill={C.ink} textAnchor="middle">cat</text>
+        </g>
+      )
+      break
     default:
       body = <circle cx="40" cy="40" r="20" fill={C.sand} />
   }

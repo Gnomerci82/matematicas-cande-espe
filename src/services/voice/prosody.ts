@@ -63,6 +63,9 @@ export function sayable(text: string): string {
     .replace(/ = /g, ' es igual a ')
 }
 
+/** Palabras y frases en inglés: parejas y más despacio, para poder repetirlas. */
+export const shapeEnglish = (text: string, baseRate: number): Phrase => ({ text: text.trim(), rate: clamp(baseRate * 0.85, 0.5, 1), pitch: 1.08 })
+
 export function shapeSpeech(text: string, baseRate: number, rand: Random = Math.random): Phrase[] {
   return splitPhrases(sayable(text)).map((p) => shapePhrase(p, baseRate, rand))
 }
