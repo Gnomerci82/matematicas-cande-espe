@@ -1,7 +1,7 @@
 # Isla de las Ideas
 
-App educativa (PWA) para tablets Android en horizontal. Módulos activos: Matemática y Lógica.
-Próximamente: Lectura, Inglés y Experimentos.
+App educativa (PWA) para tablets Android en horizontal. Módulos activos: Matemática, Lógica y Experimentos.
+Próximamente: Lectura e Inglés.
 
 ## Desarrollo
 
